@@ -26,7 +26,7 @@ Dirección B, elegida el 28/12/2026 entre tres propuestas. Sustituye a la versi�
 
 **Forma.** Sin radios, sin sombras de adorno, líneas finas. Espacios en múltiplos de 4.
 
-**Movimiento.** El vídeo, con su botón para pararlo, y la tira de cortes, que se abre al pasar por encima. Nada aparece al bajar. Todo se apaga con «reducir movimiento».
+**Movimiento.** El vídeo, con su botón para pararlo, la tira de cortes, que se abre al pasar por encima mientras las demás se apagan, y el sillón de la portada, que se asienta al pasar por la pantalla (solo CSS). Los útiles se ladean un poco al señalar su servicio. Nada aparece al bajar. Todo se apaga con «reducir movimiento».
 
 **Cabecera.** Transparente sobre las fotos y maciza al bajar; en el móvil se aparta al bajar y vuelve al subir. «Pedir cita» en rojo, salvo en la portada, donde manda el botón grande.
 

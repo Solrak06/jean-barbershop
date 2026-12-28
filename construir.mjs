@@ -70,7 +70,7 @@ ${cuerpo}
 <footer class="pie">
 <img src="img/logo.webp" width="440" height="328" alt="" loading="lazy">
 <p><strong>${N.direccion}</strong><br>${N.cp} ${N.ciudad}<br><a href="tel:${N.tel}">${N.telefono}</a></p>
-<p>Lunes a viernes, de 9:30 a 21:00<br>Sábados, de 9:30 a 18:00<br>${fuera(N.booksy, 'Ficha en Booksy')}</p>
+<p>Lunes a viernes, <span class="junto">de 9:30 a 21:00</span><br>Sábados, <span class="junto">de 9:30 a 18:00</span><br>${fuera(N.booksy, 'Ficha en Booksy')}</p>
 <p><a href="privacidad.html">Aviso legal y privacidad</a><br><a href="privacidad.html#creditos">Créditos</a></p>
 </footer>
 ${contacto(chat)}
@@ -167,9 +167,9 @@ pagina({
 <fieldset><legend class="oculto">Corte</legend><div class="muestras m-estilo">${Object.entries(ESTILOS).map(([k, e]) => `<label><input type="radio" name="estilo" value="${k}"${k === 'medio' ? ' checked' : ''}><img src="img/cortes/${k}-mini.webp" width="240" height="300" alt=""><span>${e.nombre}</span></label>`).join('')}</div></fieldset>
 ${radios('lados', 'Lados', 'lados', 240, 240, MM)}
 ${radios('barba', 'Barba', 'barbas', 320, 240)}
-<div class="resultado"><p id="corteTexto" class="frase" role="status">Medio arriba, lados al 1</p>
+<div class="resumen"><div class="resultado"><p id="corteTexto" class="frase" role="status">Medio arriba, lados al 1</p>
 <p class="linea-precio" id="corteServicio">Corte caballero, 30 min</p></div>
-<a class="boton grande" id="corteCita" href="cita.html"><span>Reservar <span class="linea-corta">con este corte</span></span> <b id="cortePrecio">14&nbsp;€</b></a>
+<a class="boton grande" id="corteCita" href="cita.html"><span>Reservar <span class="linea-corta">con este corte</span></span> <b id="cortePrecio">14&nbsp;€</b></a></div>
 <noscript><p>Para cambiar la foto hace falta JavaScript.</p></noscript>
 <p class="nota">${IA} Los lados y la barba van en tu cita, no cambian la foto. Cómo queda en tu pelo te lo dice el barbero.</p>
 </div>
