@@ -133,7 +133,7 @@ form.addEventListener('submit', (ev) => {
 });
 function mostrarHecha(r, era, bien) {
   verFormulario(false);
-  $('hechaTitulo').replaceChildren(era ? 'Cambiada, ' : 'Reservada, ', nodo('span', 'pincel', r.nombre));
+  $('hechaTitulo').textContent = `${era ? 'Cambiada' : 'Reservada'}, ${r.nombre}`;
   $('hechaDia').textContent = may(fechaLarga(r.dia)); const hora = nodo('span', 'cifras'); hora.setAttribute('aria-hidden', 'true'); hora.append(...[...corta(r.hora)].map((x) => nodo('span', '', x)));
   $('hechaHora').replaceChildren(nodo('span', 'oculto', corta(r.hora)), hora);
   $('guardada').textContent = bien ? 'Guardada en este navegador: cuando vuelvas, aquí la tienes.' : 'Este navegador no deja guardar nada: añádela al calendario antes de cerrar, o se perderá.'; $('guardada').classList.toggle('error', !bien);
