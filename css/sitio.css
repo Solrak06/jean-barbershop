@@ -33,7 +33,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; }
 /* ---------- Las tres voces ----------
    Rótulo (Sofia condensada): lo que se toca o se lee de un vistazo. Pincel (Norican, color de bombilla): una palabra por título, cruzada sobre el bloque como el «Shop» del logo. Texto (Hanken): solo frases. */
 .menu a, .boton, .contacto > *, .estado, .mia, .min, .carta small, .pre-texto, .hora, .marcas, .sitio, .mas a, .bajo-mapa a, .lista-horas, .proximos small, .ficha span, .fichas > p, .semana, .muestras label, .giro button, .frase, .linea-precio, .ticket dl, .hecha dl, .chat-ticket dl, .chat-total, .chat-op button, #horas p, .total, .mias strong, .dudas dt, .enlace, .chat-cab h2, .pie strong { font-family: var(--grande); font-weight: 600; font-size: var(--r2); line-height: 1.1; letter-spacing: .015em; text-transform: uppercase; font-variant-numeric: proportional-nums; }
-.pincel { display: block; width: max-content; max-width: 100%; margin: -.24em 0 0 .42em; position: relative; z-index: 1; font: 400 .9em/.95 Norican, "Segoe Script", cursive; letter-spacing: 0; text-transform: none; color: var(--luz); transform: rotate(-5deg); transform-origin: 0 100%; -webkit-text-stroke: .1em var(--negro); paint-order: stroke fill; }
+.pincel { display: block; width: max-content; max-width: 100%; margin: -.1em 0 0 .42em; position: relative; z-index: 1; font: 400 .9em/.95 Norican, "Segoe Script", cursive; letter-spacing: 0; text-transform: none; color: var(--luz); transform: rotate(-5deg); transform-origin: 0 100%; -webkit-text-stroke: .1em var(--negro); paint-order: stroke fill; }
 .pincel.sobre { margin: 0 0 -.34em -.04em; font-size: .72em; }
 .eur { font-size: .56em; font-style: normal; line-height: 0; vertical-align: .52em; }
 .entradilla { margin-top: 20px; font-size: var(--t4); line-height: 1.4; }
@@ -321,7 +321,7 @@ dialog[open] { animation: sube .24s var(--curva); } @keyframes sube { from { opa
 .mueve [data-entra]:not(.ya) .carta li { opacity: 0; transform: translateY(22px); } .mueve [data-entra]:not(.ya) .carta .util { transform: translate(-18px, -10px) rotate(-38deg) scale(.8); }
 .mueve [data-entra].ya:not(.listo) .carta li { transition: opacity .5s var(--curva), transform .6s var(--curva); } .mueve [data-entra].ya:not(.listo) .carta .util { transition: transform .7s cubic-bezier(.2, 1.4, .4, 1); }
 /* los seis cortes se abren como una persiana: se recorta la foto y no el enlace, que se puede tocar desde el principio */
-.mueve .tira:not(.ya) a > * { clip-path: inset(0 0 100% 0); } .mueve .tira.ya a > * { clip-path: inset(0); } .mueve .tira.ya:not(.listo) a > * { transition: clip-path .7s cubic-bezier(.45, .05, .15, 1); }
+.mueve .tira:not(.ya) a > * { clip-path: inset(0 0 100% 0); } .mueve .tira.ya a > * { clip-path: inset(-.4em 0 0); /* por encima de la caja: si no, corta la tilde de «Clásico» */ } .mueve .tira.ya:not(.listo) a > * { transition: clip-path .7s cubic-bezier(.45, .05, .15, 1); }
 /* las púas del peine crecen una detrás de otra (js/hoy.js les da su turno) */
 .mueve .peine:not(.ya) .puas i { transform: scaleY(0); } .mueve .peine.ya:not(.listo) .puas i { transition: transform .5s var(--curva) calc(var(--i) * 20ms); }
 /* los días caen como hojas de calendario; en el móvil la hoja es baja y parte menos doblada para que siempre mida más de 44 px al tocarla */
