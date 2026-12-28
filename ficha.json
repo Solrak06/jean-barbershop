@@ -1,0 +1,20 @@
+{
+ "telefono": "642 403 548",
+ "direccion": "C. Felipe Solano Antelo, 8A",
+ "precios": {
+  "Corte caballero": 14,
+  "Corte + barba": 20,
+  "Rapado": 10,
+  "Corte jubilado": 8,
+  "Corte jubilado con pelo": 10,
+  "Recorte de la barba": 8,
+  "Perfilado de barba": 10,
+  "Rasurado de barba": 8,
+  "Barba italiana": 10,
+  "Tinte de barba": 12,
+  "Tinte de pelo": 20,
+  "Color": 60,
+  "Mechas": 70,
+  "Ceja": 3
+ }
+}

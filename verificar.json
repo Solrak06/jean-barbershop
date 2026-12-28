@@ -1,0 +1,13 @@
+{
+ "demo": true,
+ "imagenes_ia": false,
+ "tienda": false,
+ "restaurante": false,
+ "aceptados": {
+  "RE-04": "marco.js va antes que nada a propósito: impide meter la web dentro de otra página"
+ },
+ "asistente": {
+  "abrir": "#abrirChat",
+  "entrada": "#chatTexto"
+ }
+}

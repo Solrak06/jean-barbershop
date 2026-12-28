@@ -1,0 +1,1 @@
+{ "name": "jean-barbershop", "private": true, "type": "module", "scripts": { "construir": "node construir.mjs", "test": "node pruebas/asistente.mjs && node pruebas/web.mjs" } }

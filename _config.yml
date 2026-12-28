@@ -1,0 +1,11 @@
+# GitHub Pages: lo interno no se publica
+exclude:
+  - README.md
+  - DESIGN.md
+  - CLAUDE.md
+  - construir.mjs
+  - package.json
+  - verificar.json
+  - ficha.json
+  - fuente
+  - pruebas
