@@ -21,4 +21,10 @@ export function leerReservas(hoy) {
   const l = leer('jean-reservas', localStorage);
   return (Array.isArray(l) ? l : []).map((x) => ({ ...limpia(x), id: String(x?.id ?? '').slice(0, 40) })).filter((x) => x.id && x.servicios.length && x.dia && x.dia >= hoy && x.hora !== null).sort((a, b) => (a.dia + String(a.hora).padStart(4, '0')).localeCompare(b.dia + String(b.hora).padStart(4, '0')));
 }
-export const guardarReservas = (l) => guardar('jean-reservas', l, localStorage);
+// Devuelve si de verdad han quedado guardadas: se vuelve a leer lo escrito, y si el navegador solo las tiene en memoria no cuenta
+export function guardarReservas(l) {
+  guardar('jean-reservas', l, localStorage);
+  try { return !window.sinMemoria && localStorage.getItem('jean-reservas') === JSON.stringify(l); } catch { return false; }
+}
+// La próxima cita, para recordarla al volver
+export const proximaReserva = ({ hoy, min }) => leerReservas(hoy).find((r) => r.dia > hoy || r.hora >= min) || null;

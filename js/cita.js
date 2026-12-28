@@ -7,7 +7,8 @@ import { leerCita, guardarCita, leerReservas, guardarReservas } from './almacen.
 const $ = (id) => document.getElementById(id), form = $('cita');
 const may = (t) => t[0].toUpperCase() + t.slice(1);
 const nodo = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let c = leerCita(), cambiando = null, hecha = null;
+let c = leerCita(), cambiando = null, hecha = null, diaPintado = null;
+const mueve = document.documentElement.classList.contains('mueve');
 function deEnlace() {
   const q = new URLSearchParams(location.hash.slice(1)), s = q.get('servicio'), b = q.get('barbero'), d = q.get('dia'), { hoy } = ahoraMadrid();
   if (servicio(s) && !c.servicios.includes(s)) c.servicios = [s];
@@ -50,6 +51,7 @@ function pintar() {
     if (!hs.includes(c.hora) || tuya(c.dia, c.hora, dur)) { quitado = `A las ${corta(c.hora)} no puede ser: elige otra hora.`; c.hora = null; }
   }
   hs.sort((a, b) => a - b);
+  $('horas').classList.toggle('llegan', c.dia !== diaPintado); diaPintado = c.dia; // las horas entran solo al cambiar de día
   $('horas').replaceChildren(...(hs.length ? [['Mañana', hs.filter((m) => m < 840)], ['Tarde', hs.filter((m) => m >= 840)]].filter((g) => g[1].length).map(([t, xs]) => {
     const g = nodo('div', 'turno'), r = nodo('div', 'horas'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', t);
     r.append(...xs.map((m) => { const ya = tuya(c.dia, m, dur); return celda('hora', m, corta(m), `${corta(m)}${ya ? ', ya tienes otra cita' : ''}`, ya ? 'tuya' : '', m === c.hora, ya); }));
@@ -65,9 +67,9 @@ function pintar() {
   ];
   $('resumen').replaceChildren(...filas.map(([a, b]) => { const d = nodo('div'); d.append(nodo('dt', '', a), nodo('dd', b === 'Sin elegir' ? 'falta' : '', b)); return d; }));
   const estilo = c.corte && conCorte() ? estiloDe(c.corte) : null, foto = $('ticketFoto'); foto.hidden = !estilo; if (estilo && foto.dataset.estilo !== estilo) { foto.dataset.estilo = estilo; foto.src = `img/cortes/${estilo}-m.webp`; }
-  $('total').textContent = c.servicios.length ? textoTotal(c.servicios) : euros(0);
-  const verbo = cambiando ? 'Guardar el cambio' : 'Reservar';
-  $('reservar').textContent = verbo; $('reservarMovil').textContent = cambiando ? 'Guardar' : c.servicios.length ? `Reservar, ${textoTotal(c.servicios)}` : 'Reservar';
+  const suma = c.servicios.length ? textoTotal(c.servicios) : euros(0), tot = $('total');
+  if (tot.textContent !== suma) { tot.textContent = suma; if (mueve) tot.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); }
+  botones();
   $('reservarMovil').hidden = !c.servicios.length || $('mesa').hidden;
   $('dejarCambio').hidden = !cambiando; $('quitarCorte').hidden = !(c.corte && conCorte());
   if (quitado) avisar(quitado);
@@ -79,19 +81,25 @@ function pintar() {
   }
   guardarCita(c); pintarMias();
 }
+// el peine de cuatro púas y el botón fijo del móvil dicen qué falta; se ponen al día también mientras se escribe el nombre
+function botones() {
+  const verbo = cambiando ? 'Guardar el cambio' : 'Reservar', f = falta(), van = [c.servicios.length > 0, !!c.dia, c.hora !== null, !!c.nombre];
+  document.querySelectorAll('.avance').forEach((e) => [...e.children].forEach((x, i) => x.classList.toggle('va', van[i])));
+  $('reservar').textContent = verbo; $('reservarQue').textContent = f ? f[0].replace(/\.$/, '') : verbo; $('reservarPrecio').textContent = c.servicios.length ? textoTotal(c.servicios) : '';
+}
 const conCorte = () => c.servicios.some((x) => ['corte', 'corte_barba', 'rapado'].includes(x));
 const avisar = (t) => { $('aviso').textContent = t; };
 
 function pintarMias() {
   const l = reservas(); $('mias').hidden = !l.length;
   $('listaMias').replaceChildren(...l.map((r) => {
-    const li = nodo('li', r.id === cambiando ? 'activa' : ''), p = nodo('p'), q = nodo('p', 'acc'), cu = `${may(fechaLarga(r.dia))}, ${corta(r.hora)}`;
+    const li = nodo('li', r.id === cambiando ? 'activa' : ''), p = nodo('p'), q = nodo('p', 'acc'), cu = `${may(fechaLarga(r.dia))}, ${corta(r.hora)}`, num = nodo('b', 'numero', +r.dia.slice(8)); num.setAttribute('aria-hidden', 'true');
     p.append(nodo('strong', '', cu), nodo('span', '', `${r.servicios.map((x) => servicio(x).nombre).join(' y ')}${r.barbero ? ` con ${barbero(r.barbero).nombre}` : ''}`));
     const a = nodo('button', 'enlace', 'Cambiar'), b = nodo('button', 'enlace', 'Anular'); a.type = b.type = 'button';
     a.setAttribute('aria-label', `Cambiar la cita: ${cu}`); b.setAttribute('aria-label', `Anular la cita: ${cu}`);
     a.addEventListener('click', () => cambiar(r.id));
     b.addEventListener('click', () => { if (b.dataset.seguro) return anular(r.id); b.dataset.seguro = 1; b.textContent = 'Sí, anular'; b.setAttribute('aria-label', `Confirmar que anulas la cita: ${cu}`); });
-    q.append(a, b); li.append(p, q); return li;
+    q.append(a, b); li.append(num, p, q); return li;
   }));
 }
 // el botón fijo del móvil se aparta cuando ya se ve el de «Tu cita»
@@ -103,9 +111,9 @@ function cambiar(id) {
   $('t-dia').scrollIntoView({ block: 'center' }); form.querySelector('[name=dia]:checked')?.focus({ preventScroll: true });
 }
 function anular(id) {
-  guardarReservas(reservas().filter((x) => x.id !== id)); if (cambiando === id) cambiando = null;
+  const bien = guardarReservas(reservas().filter((x) => x.id !== id)); if (cambiando === id) cambiando = null;
   if (hecha === id) verFormulario(true);
-  pintar(); avisar('Cita anulada.'); $('t-cita').focus({ preventScroll: false });
+  pintar(); avisar(bien ? 'Cita anulada.' : 'Cita anulada, pero este navegador no deja guardar cambios: al volver puede salir otra vez.'); $('t-cita').focus({ preventScroll: false });
 }
 function falta() {
   if (!c.servicios.length) return ['Elige qué te haces.', '[name=servicio]'];
@@ -119,14 +127,16 @@ form.addEventListener('submit', (ev) => {
   const f = falta();
   if (f) { avisar(f[0]); const e = form.querySelector(f[1]); e?.focus({ preventScroll: true }); (e?.closest('fieldset') || e)?.scrollIntoView({ block: 'center' }); return; }
   const id = cambiando || `r${Date.now().toString(36)}`, r = { ...c, corte: conCorte() ? c.corte : null, id };
-  guardarReservas([...otras(), r]); const era = cambiando; cambiando = null; hecha = id;
+  const bien = guardarReservas([...otras(), r]), era = cambiando; cambiando = null; hecha = id;
   const nombre = c.nombre; c = { servicios: [], barbero: null, dia: null, hora: null, corte: null, nombre };
-  pintar(); avisar(''); mostrarHecha(r, era);
+  pintar(); avisar(''); mostrarHecha(r, era, bien); if (mueve) navigator.vibrate?.(18);
 });
-function mostrarHecha(r, era) {
+function mostrarHecha(r, era, bien) {
   verFormulario(false);
   $('hechaTitulo').textContent = era ? `Cambiada, ${r.nombre}` : `Reservada, ${r.nombre}`;
-  $('hechaDia').textContent = may(fechaLarga(r.dia)); $('hechaHora').textContent = corta(r.hora);
+  $('hechaDia').textContent = may(fechaLarga(r.dia)); const hora = nodo('span', 'cifras'); hora.setAttribute('aria-hidden', 'true'); hora.append(...[...corta(r.hora)].map((x) => nodo('span', '', x)));
+  $('hechaHora').replaceChildren(nodo('span', 'oculto', corta(r.hora)), hora);
+  $('guardada').textContent = bien ? 'Guardada en este navegador: cuando vuelvas, aquí la tienes.' : 'Este navegador no deja guardar nada: añádela al calendario antes de cerrar, o se perderá.'; $('guardada').classList.toggle('error', !bien);
   const filas = [...r.servicios.map((x) => [servicio(x).nombre, precio(servicio(x))]), ...(r.corte ? [['Corte', textoCorte(r.corte)]] : []), ['Barbero', r.barbero ? barbero(r.barbero).nombre : 'El que esté libre'], ['Duración', minutos(duracion(r.servicios))], ['Total', textoTotal(r.servicios)]];
   $('hechaResumen').replaceChildren(...filas.map(([a, b]) => { const d = nodo('div'); d.append(nodo('dt', '', a), nodo('dd', '', b)); return d; }));
   $('booksy').href = enlaceBooksy(r.servicios.map(servicio).sort((a, b) => b.min - a.min)[0]);
@@ -149,11 +159,15 @@ form.addEventListener('change', (ev) => {
   pintar();
   if (name === 'dia' || name === 'hora') form.querySelector(`[name=${name}]:checked`)?.focus({ preventScroll: true });
 });
+$('nombre').addEventListener('input', () => { c.nombre = $('nombre').value.replace(/\s+/g, ' ').trim().slice(0, 40); guardarCita(c); botones(); });
 $('dejarCambio').addEventListener('click', () => { cambiando = null; c = { servicios: [], barbero: null, dia: null, hora: null, corte: null, nombre: c.nombre }; pintar(); avisar('Tu cita sigue como estaba.'); });
 $('quitarCorte').addEventListener('click', () => { c.corte = null; pintar(); });
 $('otra').addEventListener('click', () => { verFormulario(true); pintar(); $('t-cita').focus(); });
 addEventListener('jean:cita', () => { c = leerCita(); cambiando = null; verFormulario(true); pintar(); });
 addEventListener('hashchange', () => { deEnlace(); pintar(); });
+// otra pestaña ha reservado, cambiado o anulado; o se vuelve aquí con «Atrás» y la cita a medias ha cambiado en otra pantalla
+addEventListener('storage', (e) => { if (e.key !== 'jean-reservas' && e.key !== null) return; if (cambiando && !reservas().some((r) => r.id === cambiando)) cambiando = null; if (hecha && !$('hecha').hidden && !reservas().some((r) => r.id === hecha)) verFormulario(true); pintar(); });
+addEventListener('pageshow', (e) => { if (e.persisted && !cambiando) { c = leerCita(); pintar(); } });
 const terminar = location.hash === '#terminar';
 deEnlace(); pintar();
 if (terminar && !$('mesa').hidden) { const f = falta(); if (f) form.querySelector(f[1])?.closest('fieldset')?.scrollIntoView({ block: 'center' }); }
