@@ -24,6 +24,16 @@ function ensenar(i, sentido) {
   };
   i.decode().then(cambiar, cambiar);
 }
+// Los lados y la barba: encima de la foto van solo esas dos zonas, más largas o más cortas, y se mezclan según lo elegido (img/cortes/capas, de lados.py)
+const capas = document.createElement('div'), PELO = { no: 0, perfilada: .4, corta: .7, larga: 1 }; let deQuien = '', espera = 0; capas.className = 'capas';
+capas.append(...['lados-menos', 'lados-mas', 'barba-menos', 'barba-mas'].map((t) => { const i = document.createElement('img'); i.alt = ''; i.dataset.capa = t; i.width = 900; i.height = 1200; return i; })); espejo.append(capas);
+function retocar(k) {
+  const n = +c.lados, b = +ESTILOS[k].lados, op = { 'lados-menos': n < b ? (b - n) / b : 0, 'lados-mas': n > b ? (n - b) / (4 - b) : 0, 'barba-menos': c.barba === 'no' ? 1 : 0, 'barba-mas': PELO[c.barba] };
+  const poner = () => [...capas.children].forEach((i) => { const t = i.dataset.capa, o = k === 'alto' && t.endsWith('menos') ? 0 : op[t]; if (o && i.dataset.de !== k) { i.dataset.de = k; i.src = `img/cortes/capas/${k}-${t}.webp`; } i.style.opacity = o; });
+  clearTimeout(espera); capas.classList.toggle('fuera', vista !== 'frente' || (listo && deQuien !== k)); if (vista !== 'frente') return;
+  if (!listo || deQuien === k) { deQuien = k; capas.classList.remove('fuera'); return poner(); }
+  espera = setTimeout(() => { deQuien = k; poner(); Promise.allSettled([...capas.children].filter((i) => +i.style.opacity).map((i) => i.decode())).then(() => { if (deQuien === k && vista === 'frente') capas.classList.remove('fuera'); }); }, mueve ? 560 : 0); // cuando acaba la pasada
+}
 // un número o una frase que cambia sube a su sitio
 const escribir = (e, t) => { if (e.textContent === t) return; const era = e.textContent; pizarra(e, t); if (mueve && era && listo) e.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); };
 let listo = false;
@@ -37,6 +47,7 @@ function pintar(sentido = 1) {
   const k = estiloDe(c), marcar = (n, v) => { const i = form.querySelector(`[name=${n}][value="${v}"]`); if (i) i.checked = true; };
   marcar('estilo', k); marcar('lados', c.lados); marcar('barba', c.barba);
   ensenar(fotos.find((i) => i.dataset.estilo === k && i.dataset.vista === vista), listo ? sentido : 0);
+  retocar(k);
   giros.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === vista)));
   espejo.setAttribute('aria-label', `Foto de ejemplo, ${vista === 'frente' ? 'de frente' : 'por detrás'}: ${ESTILOS[k].nombre.toLowerCase()}`);
   const sv = servicio(servicioDeCorte(c));
@@ -46,6 +57,7 @@ function pintar(sentido = 1) {
 form.addEventListener('change', ({ target: { name, value } }) => {
   if (name === 'estilo' && Object.hasOwn(ESTILOS, value)) return ir(value);
   if (Object.hasOwn(CORTE, name)) c = { ...c, [name]: value };
+  if (vista === 'atras' && name === 'barba') vista = 'frente'; // la barba solo se ve de frente
   pintar();
 });
 // pasa a otro corte: la foto se barre hacia el lado al que se va y la miniatura elegida se pone en medio
