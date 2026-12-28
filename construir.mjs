@@ -269,5 +269,5 @@ fs.writeFileSync('ficha.json', JSON.stringify({ telefono: N.telefono, direccion:
 fs.writeFileSync('img/icono.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#1d5fae" d="M0 0H52L64 11V64Q32 50 0 64Z"/><path fill="#fff" d="M29 12h12v22q0 15-14 15-12 0-14-12l8-2q1 7 6 7t5-8V19h-3z"/></svg>`);
 fs.writeFileSync('robots.txt', 'User-agent: *\nDisallow: /\n');
 fs.writeFileSync('verificar.json', JSON.stringify({ demo: true, imagenes_ia: false, tienda: false, restaurante: false, aceptados: { 'RE-04': 'marco.js va antes que nada a propósito: impide meter la web dentro de otra página' }, asistente: { abrir: '#abrirChat', entrada: '#chatTexto' } }, null, 1));
-fs.writeFileSync('_config.yml', '# GitHub Pages: lo interno no se publica\nexclude:\n  - README.md\n  - DESIGN.md\n  - CLAUDE.md\n  - construir.mjs\n  - package.json\n  - verificar.json\n  - ficha.json\n  - fuente\n  - pruebas\n');
+fs.writeFileSync('_config.yml', '# GitHub Pages: lo interno no se publica\nexclude:\n  - README.md\n  - DESIGN.md\n  - CLAUDE.md\n  - construir.mjs\n  - package.json\n  - verificar.json\n  - ficha.json\n  - fuente/\n  - pruebas/\n');
 console.log('Páginas escritas');

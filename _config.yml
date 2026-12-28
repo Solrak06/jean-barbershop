@@ -7,5 +7,5 @@ exclude:
   - package.json
   - verificar.json
   - ficha.json
-  - fuente
-  - pruebas
+  - fuente/
+  - pruebas/
