@@ -30,7 +30,7 @@ const contacto = (chat) => `<nav class="contacto" aria-label="Contacto">${PREVIA
 ${PREVIAS.map((v) => `<dialog id="p-${v.id}" aria-labelledby="p-${v.id}-t"><div class="vista">${v.vista}</div><div class="previa"><h2 id="p-${v.id}-t">${v.h}</h2><p>${v.p}</p>${fuera(v.href, v.b, 'boton claro')}</div>${CERRAR}</dialog>`).join('\n')}
 <script type="module" src="js/barra.js"></script>`;
 
-function pagina({ id, archivo, titulo, desc, cuerpo, chat = true, js = [], base = false, cabeza = '' }) {
+function pagina({ id, archivo, titulo, desc, cuerpo, chat = true, js = [], base = false, cabeza = '', foto = false }) {
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -40,7 +40,7 @@ ${base ? `<base href="${CARPETA}">\n` : ''}<meta http-equiv="Content-Security-Po
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#121114">
+<meta name="theme-color" content="#110f0d">
 <meta name="color-scheme" content="dark">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -55,22 +55,22 @@ ${base ? `<base href="${CARPETA}">\n` : ''}<meta http-equiv="Content-Security-Po
 <link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 ${cabeza}<link rel="stylesheet" href="css/sitio.css">
 </head>
-<body class="pag-${id}">
+<body class="pag-${id}${foto ? ' sobre-foto' : ''}">
 <a class="salto" href="${base ? `${CARPETA}${archivo}` : ''}#contenido">Saltar al contenido</a>
+<aside class="aviso" aria-label="Aviso">Propuesta de <a href="privacidad.html">ImpactWere</a>. No es la web oficial.</aside>
 <header class="cabecera">
-<p class="aviso">Propuesta de <a href="privacidad.html">ImpactWere</a>. No es la web oficial.</p>
 <div class="arriba">
 <a class="marca" href="./"><img src="img/logo.webp" width="440" height="328" alt="Jean Barbershop, inicio"></a>
-<nav class="menu" aria-label="Pantallas"><ul>${MENU.map(([h, t, k]) => `<li${k === 'inicio' ? ' class="no-movil"' : ''}><a href="${h}"${k === id ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>
+<nav class="menu" aria-label="Pantallas"><ul>${MENU.map(([h, t, k]) => `<li${k === 'inicio' ? ' class="no-movil"' : k === 'cita' ? ' class="reserva"' : ''}><a href="${h}"${k === id ? ' aria-current="page"' : ''}>${k === 'cita' ? '<span class="ancho">Pedir cita</span><span class="corto">Cita</span>' : t}</a></li>`).join('')}</ul></nav>
 </div>
 </header>
 <main id="contenido">
 ${cuerpo}
 </main>
 <footer class="pie">
-<p><strong>${N.nombre}</strong><br>${N.direccion}<br>${N.cp} ${N.ciudad}</p>
-<p>Lunes a viernes, de 9:30 a 21:00<br>Sábados, de 9:30 a 18:00</p>
-<p><a href="tel:${N.tel}">${N.telefono}</a><br>${fuera(N.booksy, 'Ficha en Booksy')}</p>
+<img src="img/logo.webp" width="440" height="328" alt="" loading="lazy">
+<p><strong>${N.direccion}</strong><br>${N.cp} ${N.ciudad}<br><a href="tel:${N.tel}">${N.telefono}</a></p>
+<p>Lunes a viernes, de 9:30 a 21:00<br>Sábados, de 9:30 a 18:00<br>${fuera(N.booksy, 'Ficha en Booksy')}</p>
 <p><a href="privacidad.html">Aviso legal y privacidad</a><br><a href="privacidad.html#creditos">Créditos</a></p>
 </footer>
 ${contacto(chat)}
@@ -90,14 +90,20 @@ ${['hoy.js', ...js].map((j) => `<script type="module" src="js/${j}"></script>`).
 }
 
 /* ---------- Inicio ---------- */
-const fila = (s) => `<li><a href="cita.html#servicio=${s.id}"><span class="nom">${s.nombre}</span><span class="min">${minutos(s.min)}</span><span class="pre">${s.desde ? '<small>desde</small> ' : ''}${s.precio}\u00a0€</span></a></li>`;
+// cada servicio lleva su útil en foto: img/utiles/<id>.webp, sin fondo
+const util = (id, extra = ' loading="lazy"') => `<img class="util" src="img/utiles/${id}.webp" width="192" height="192" alt=""${extra}>`;
+const fila = (s) => `<li><a href="cita.html#servicio=${s.id}">${util(s.id)}<span class="nom">${s.nombre}</span><span class="min">${minutos(s.min)}</span><span class="pre">${s.desde ? '<small>desde</small> ' : ''}${s.precio}\u00a0€</span></a></li>`;
 const de = (...ids) => ids.map((i) => fila(servicio(i))).join('\n');
-const horas = `<p class="hora">Lunes a viernes <b>9:30 a 21:00</b></p><p class="hora">Sábados <b>9:30 a 18:00</b></p>`;
+const horas = `<div class="turnos"><p class="hora">Lunes a viernes <b>9:30 a 21:00</b></p><p class="hora">Sábados <b>9:30 a 18:00</b></p></div>`;
+// cierre de página: los próximos días con hueco de horario; js/dias.js los pinta y sin JavaScript queda el botón
+const cierre = `<section class="cierre" aria-labelledby="t-cierre"><h2 id="t-cierre">¿Qué día te viene bien?</h2>
+<div class="proximos" data-proximos><a class="boton grande" href="cita.html">Pedir cita</a></div></section>`;
+const IA = 'Fotos de ejemplo hechas con IA: no son clientes ni trabajos de la barbería.';
 const mapa = `<a class="mapa" href="${esc(N.mapa)}" target="_blank" rel="noopener noreferrer"><span class="oculto">Abrir ${N.direccion} en Google Maps</span>${plano()}</a>`;
 pagina({
   id: 'inicio', archivo: 'index.html', titulo: 'Jean Barbershop, barbería en Guadalajara (propuesta)',
   desc: 'Barbería en Guadalajara desde 2004. Corte caballero 14 €, corte y barba 20 €. Precios, horario y cita. Propuesta de ImpactWere.',
-  js: ['portada.js'],
+  js: ['portada.js', 'dias.js'], foto: true,
   cabeza: `<link rel="preload" as="image" href="img/local/portada.webp" media="(min-width: 721px)" fetchpriority="high">
 <link rel="preload" as="image" href="img/local/portada-movil.webp" media="(max-width: 720px)" fetchpriority="high">
 `,
@@ -108,62 +114,66 @@ pagina({
 <div class="titular"><h1>Barbería <br>de barrio <br>desde ${N.desde}</h1>
 <div class="hazlo"><a class="boton grande" href="cita.html">Pedir cita</a><p class="estado" data-estado>Lunes a sábado</p></div></div>
 </section>
-<section class="banda" aria-labelledby="t-pide">
-<h2 id="t-pide">Lo que más se pide</h2>
+<section class="cortes" aria-labelledby="t-corte">
+<div class="cortes-txt"><h2 id="t-corte">Enséñale el corte que quieres</h2>
+<p>Toca el que más se le parezca, ajusta los lados y la barba, y va apuntado en tu cita.</p></div>
+<ul class="tira">${Object.entries(ESTILOS).map(([k, e]) => `<li><a href="corte.html#estilo=${k}"><img src="img/cortes/${k}-m.webp" width="600" height="900" alt="" loading="lazy"><span>${e.nombre}</span></a></li>`).join('')}</ul>
+<p class="nota">${IA}</p>
+</section>
+<section class="cruce" aria-labelledby="t-pide">
+${foto('tijera', 1200, 1200, 'Corte a tijera sobre peine en el lateral de la cabeza', ' loading="lazy"')}
+<div><h2 id="t-pide">Lo que más se pide</h2>
 <ul class="carta carta-grande">
 ${de('corte', 'corte_barba', 'rapado', 'recorte_barba')}
 </ul>
-<p><a href="servicios.html">Los ${SERVICIOS.length} servicios con su precio</a></p>
+<p class="mas"><a href="servicios.html">Los ${SERVICIOS.length} servicios con su precio</a></p></div>
 </section>
-<section class="cruce" aria-labelledby="t-corte">
-<img src="img/cortes/alto.webp" width="900" height="1125" alt="Hombre de espaldas con un degradado alto recién hecho" loading="lazy">
-<div><h2 id="t-corte">Enséñale el corte que quieres</h2>
-<p>Elige entre seis, ajusta los lados y la barba, y se queda apuntado en tu cita. <small>Foto de ejemplo, hecha con IA.</small></p>
-<a class="boton claro grande" href="corte.html">Elegir tu corte</a></div>
-</section>
-<section class="cruce alreves" aria-labelledby="t-hor">
+<section class="noche" aria-labelledby="t-hor">
+${foto('sillon', 1536, 1024, 'Brazo cromado del sillón de barbero, con el poste encendido al fondo', ' loading="lazy"')}
 <div><h2 id="t-hor">Entre semana, hasta las nueve</h2>${horas}
 <p class="sitio">${N.direccion}, ${N.ciudad}<br><a href="local.html">El local y el equipo</a></p></div>
-${foto('sillon', 1536, 1024, 'Brazo cromado del sillón de barbero, con el poste encendido al fondo', ' loading="lazy"')}
-</section>`,
+</section>
+${cierre}`,
 });
 
 /* ---------- Servicios ---------- */
 const grupo = (g) => `<section class="grupo" aria-labelledby="g-${g}"><h2 id="g-${g}">${g}</h2><ul class="carta">\n${SERVICIOS.filter((s) => s.grupo === g).map(fila).join('\n')}\n</ul></section>`;
+const tramo = (img, alt, ...gs) => `<div class="tramo">${foto(img, 900, 1200, alt, ' loading="lazy"')}<div>${gs.map(grupo).join('\n')}</div></div>`;
 pagina({
   id: 'servicios', archivo: 'servicios.html', titulo: 'Servicios y precios · Jean Barbershop, Guadalajara',
   desc: 'Precios y duración de los 14 servicios de Jean Barbershop en Guadalajara: corte, barba, tinte, mechas y cejas.',
+  js: ['dias.js'], foto: true,
   cuerpo: `${cabecera('Servicios', 'consola', 'Consola negra con la máquina, las tijeras, dos peines y el cepillo')}
 <p class="entrada">Toca un servicio para reservarlo.</p>
-<div class="grupos">
-<div>${grupo('Pelo')}
-${grupo('Color')}</div>
-<div>${grupo('Barba')}
-${grupo('Cejas')}</div>
-</div>
-<p class="letra">Precios y duración de su ficha en Booksy, consultada el ${N.consultado}. En color, el precio final puede depender del largo y de la cantidad de pelo.</p>`,
+${tramo('nuca', 'La máquina haciendo un degradado en la nuca', 'Pelo')}
+${tramo('navaja', 'Perfilado de barba a navaja', 'Barba')}
+${tramo('color', 'Tinte con paletina y papel de aluminio', 'Color', 'Cejas')}
+<p class="letra">Precios y duración de su ficha en Booksy, consultada el ${N.consultado}. En color, el precio final puede depender del largo y de la cantidad de pelo. Las fotos de personas son de ejemplo y están hechas con IA.</p>
+${cierre}`,
 });
 
 /* ---------- Tu corte ---------- */
-const radios = (k, leyenda, extra = {}) => `<fieldset><legend>${leyenda}</legend><div class="opciones op-${k}">${Object.entries(CORTE[k]).map(([v, t]) => `<label class="ficha"><input type="radio" name="${k}" value="${v}"><span>${t}${extra[v] ? `<small>${extra[v]}</small>` : ''}</span></label>`).join('')}</div></fieldset>`;
+const radios = (k, leyenda, carpeta, w, h, extra = {}) => `<fieldset><legend>${leyenda}</legend><div class="muestras m-${k}">${Object.entries(CORTE[k]).map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}"><img src="img/${carpeta}/${v}.webp" width="${w}" height="${h}" alt=""><span>${t}${extra[v] ? `<small>${extra[v]}</small>` : ''}</span></label>`).join('')}</div></fieldset>`;
 pagina({
   id: 'corte', archivo: 'corte.html', titulo: 'Tu corte · Jean Barbershop, Guadalajara',
   desc: 'Mira seis cortes en foto, elige el número de la máquina en los lados y la barba, y añádelo a tu cita.',
   js: ['corte.js'],
-  cuerpo: `<div class="estudio">
-<div class="espejo" id="espejo" role="img" aria-label="Foto del corte elegido">${Object.entries(ESTILOS).map(([k], i) => `<img src="img/cortes/${k}.webp" width="900" height="1125" alt="" data-estilo="${k}"${k === 'medio' ? ' class="ver" fetchpriority="high"' : ''}>`).join('')}</div>
-<form id="probador" class="mandos" aria-label="Elige tu corte">
-<h1>Tu corte</h1>
-<fieldset><legend class="oculto">Corte</legend><div class="estilos">${Object.entries(ESTILOS).map(([k, e]) => `<label><input type="radio" name="estilo" value="${k}"${k === 'medio' ? ' checked' : ''}><span>${e.nombre}</span></label>`).join('')}</div></fieldset>
-${radios('lados', 'Lados', MM)}
-${radios('barba', 'Barba')}
+  cabeza: `<link rel="preload" as="image" href="img/cortes/medio.webp" fetchpriority="high">
+`,
+  cuerpo: `<form id="probador" class="estudio" aria-label="Elige tu corte">
+<div class="visor"><div class="espejo" id="espejo" role="img" aria-label="Foto del corte elegido">${Object.keys(ESTILOS).flatMap((k) => [['', 'frente'], ['-atras', 'atras']].map(([f, v]) => (k === 'medio' && !f ? `<img src="img/cortes/${k}.webp" width="900" height="1200" alt="" data-estilo="${k}" data-vista="${v}" class="ver" fetchpriority="high">` : `<img data-src="img/cortes/${k}${f}.webp" width="900" height="1200" alt="" data-estilo="${k}" data-vista="${v}">`))).join('')}</div></div>
+<div class="mandos">
+<div class="rotulo"><h1>Tu corte</h1><div class="giro" role="group" aria-label="Lado de la foto"><button type="button" data-ver="frente" aria-pressed="true">De frente</button><button type="button" data-ver="atras" aria-pressed="false">Por detrás</button></div></div>
+<fieldset><legend class="oculto">Corte</legend><div class="muestras m-estilo">${Object.entries(ESTILOS).map(([k, e]) => `<label><input type="radio" name="estilo" value="${k}"${k === 'medio' ? ' checked' : ''}><img src="img/cortes/${k}-mini.webp" width="240" height="300" alt=""><span>${e.nombre}</span></label>`).join('')}</div></fieldset>
+${radios('lados', 'Lados', 'lados', 240, 240, MM)}
+${radios('barba', 'Barba', 'barbas', 320, 240)}
 <div class="resultado"><p id="corteTexto" class="frase" role="status">Medio arriba, lados al 1</p>
-<p class="linea-precio"><span id="corteServicio">Corte caballero, 30 min</span> <b id="cortePrecio">14&nbsp;€</b></p>
-<a class="boton grande" id="corteCita" href="cita.html">Reservar con este corte</a>
-<noscript><p>Para cambiar la foto hace falta JavaScript.</p></noscript></div>
-<p class="nota">Fotos de ejemplo hechas con IA: no son clientes ni trabajos de la barbería. Cómo queda en tu pelo te lo dice el barbero.</p>
-</form>
-</div>`,
+<p class="linea-precio" id="corteServicio">Corte caballero, 30 min</p></div>
+<a class="boton grande" id="corteCita" href="cita.html"><span>Reservar <span class="linea-corta">con este corte</span></span> <b id="cortePrecio">14&nbsp;€</b></a>
+<noscript><p>Para cambiar la foto hace falta JavaScript.</p></noscript>
+<p class="nota">${IA} Los lados y la barba van en tu cita, no cambian la foto. Cómo queda en tu pelo te lo dice el barbero.</p>
+</div>
+</form>`,
 });
 
 /* ---------- El local ---------- */
@@ -178,6 +188,7 @@ const DUDAS = [
 pagina({
   id: 'local', archivo: 'local.html', titulo: 'Horario, dirección y equipo · Jean Barbershop, Guadalajara',
   desc: 'Horario de lunes a sábado, equipo, formas de pago, dirección y teléfono de Jean Barbershop, en la calle Felipe Solano Antelo 8A de Guadalajara.',
+  foto: true,
   cuerpo: `${cabecera('El local', 'mostrador', 'Mostrador negro bajo el rótulo de Jean Barbershop')}
 <p class="estado entrada" data-estado>Lunes a sábado</p>
 <div class="dos">
@@ -187,15 +198,17 @@ pagina({
 ${mapa}
 <p class="bajo-mapa">${fuera(N.mapa, 'Abrir en Google Maps')} <a href="tel:${N.tel}">Llamar al ${N.telefono}</a></p></section>
 </div>
-<section class="banda" aria-labelledby="t-equipo"><h2 id="t-equipo">Quién te corta</h2>
-<ul class="carta carta-grande equipo">${EQUIPO.map((b) => `<li><a href="cita.html#barbero=${b.id}"><span class="nom">${b.nombre}</span><span class="pre-texto">Pedir cita</span></a></li>`).join('')}</ul></section>
+<section class="cruce" aria-labelledby="t-equipo">
+${foto('poste', 1024, 1200, 'El poste de barbero encendido junto a la ventana, al anochecer', ' loading="lazy"')}
+<div><h2 id="t-equipo">Quién te corta</h2>
+<ul class="carta equipo">${EQUIPO.map((b) => `<li><a href="cita.html#barbero=${b.id}"><span class="nom">${b.nombre}</span><span class="pre-texto">Pedir cita</span></a></li>`).join('')}</ul></div></section>
 <section class="banda" aria-labelledby="t-dudas"><h2 id="t-dudas">Antes de venir</h2>
 <dl class="dudas">${DUDAS.map(([p, r]) => `<div><dt>${p}</dt><dd>${r}</dd></div>`).join('')}</dl></section>
 <p class="letra">Horario y pagos, los que se leen en su local. Equipo, de su ficha en Booksy, donde también están ${fuera(N.booksy, 'las reseñas')}. Del ${N.consultado}. Plano: © ${fuera('https://www.openstreetmap.org/copyright', 'colaboradores de OpenStreetMap')}.</p>`,
 });
 
 /* ---------- Cita ---------- */
-const casilla = (s) => `<label class="ficha"><input type="checkbox" name="servicio" value="${s.id}"><span>${s.nombre} <b>${precio(s)}</b></span></label>`;
+const casilla = (s) => `<label class="ficha"><input type="checkbox" name="servicio" value="${s.id}"><span>${util(s.id, '')}<span class="que">${s.nombre}<small>${minutos(s.min)}</small></span> <b>${precio(s)}</b></span></label>`;
 pagina({
   id: 'cita', archivo: 'cita.html', titulo: 'Pedir cita · Jean Barbershop, Guadalajara',
   desc: 'Elige servicio, barbero, día y hora en Jean Barbershop, y cambia o anula tu cita cuando quieras.',
@@ -213,7 +226,7 @@ pagina({
 <section class="mias" id="mias" aria-labelledby="t-mias" hidden><h2 id="t-mias">Tus citas</h2><ul id="listaMias"></ul></section>
 <div class="mesa" id="mesa">
 <form id="cita" class="pasos" novalidate autocomplete="on">
-<fieldset><legend>¿Qué te haces?</legend>${['Pelo', 'Barba', 'Color', 'Cejas'].map((g) => `<div class="fichas" role="group" aria-label="${g}">${SERVICIOS.filter((s) => s.grupo === g).map(casilla).join('')}</div>`).join('')}
+<fieldset><legend>¿Qué te haces?</legend>${['Pelo', 'Barba', 'Color', 'Cejas'].map((g) => `<div class="fichas" role="group" aria-labelledby="c-${g}"><p id="c-${g}">${g}</p>${SERVICIOS.filter((s) => s.grupo === g).map(casilla).join('')}</div>`).join('')}
 <p class="consejo" id="consejo" role="status"></p></fieldset>
 <fieldset><legend>¿Con quién?</legend><div class="opciones"><label class="ficha"><input type="radio" name="barbero" value="" checked><span>El que esté libre</span></label>${EQUIPO.map((b) => `<label class="ficha"><input type="radio" name="barbero" value="${b.id}"><span>${b.nombre}</span></label>`).join('')}</div></fieldset>
 <fieldset><legend id="t-dia">¿Qué día?</legend><div class="semana" aria-hidden="true">${'LMXJVSD'.split('').map((d) => `<span>${d}</span>`).join('')}</div><div class="calendario" id="dias"></div></fieldset>
@@ -222,6 +235,7 @@ pagina({
 </form>
 <aside class="ticket" aria-labelledby="t-ticket">
 <h2 id="t-ticket">Tu cita</h2>
+<img id="ticketFoto" width="240" height="300" alt="" hidden>
 <dl id="resumen"><div><dt>Servicio</dt><dd>Sin elegir</dd></div></dl>
 <button type="button" class="enlace" id="quitarCorte" hidden>Quitar el corte elegido</button>
 <p class="total">Total <b id="total">0&nbsp;€</b></p>
@@ -237,7 +251,7 @@ pagina({
 /* ---------- 404 ---------- */
 pagina({
   id: 'error', archivo: '404.html', base: true, chat: false, titulo: 'Página no encontrada · Jean Barbershop', desc: 'Esta página no existe. Vuelve al inicio de Jean Barbershop o mira los precios.',
-  cuerpo: `${cabecera('Esta página no existe', 'sillon', 'Sillón de barbero vacío')}
+  foto: true, cuerpo: `${cabecera('Esta página no existe', 'sillon', 'Sillón de barbero vacío')}
 <p class="entrada">La dirección está mal escrita o ha cambiado.</p>
 <p><a class="boton claro grande" href="./">Ir al inicio</a></p>`,
 });
@@ -272,7 +286,8 @@ pagina({
 <h2 id="creditos">Fotos, letras y créditos</h2>
 <ul>
 <li>Fotos del local: hechas a partir de fotos reales de Jean Barbershop y <strong>retocadas con inteligencia artificial</strong> (ChatGPT): la luz de noche, el orden y algunos detalles no son exactamente los del local. El vídeo de la portada se generó con IA (Dreamina) desde una de esas fotos y su poste se repasó por ordenador.</li>
-<li>Fotos de «Tu corte»: <strong>generadas con IA</strong>. No son personas reales ni trabajos de la barbería.</li>
+<li>Fotos de personas (los seis cortes, las muestras de lados y barba y las escenas de corte, afeitado y color): <strong>generadas con IA</strong> (ChatGPT). Esas personas no existen: no son clientes, ni barberos, ni trabajos de la barbería.</li>
+<li>Fotos de los útiles que acompañan a cada servicio: generadas con IA. Son orientativas: no enseñan el material exacto del local.</li>
 <li>El nombre, el rótulo y la identidad de Jean Barbershop son de su titular. El rótulo está sacado de una foto de su pared y se cambiaría por su archivo original.</li>
 <li>Plano: datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores de OpenStreetMap</a>, licencia ODbL.</li>
 <li>Letras Sofia Sans Extra Condensed (<a href="fuentes/OFL-sofia-sans.txt">licencia</a>) y Hanken Grotesk (<a href="fuentes/OFL-hanken-grotesk.txt">licencia</a>): SIL Open Font License 1.1, servidas desde esta web.</li>
@@ -282,7 +297,7 @@ pagina({
 
 /* ---------- Derivados ---------- */
 fs.writeFileSync('ficha.json', JSON.stringify({ telefono: N.telefono, direccion: N.direccion, precios: Object.fromEntries(SERVICIOS.map((s) => [s.nombre, s.precio])) }, null, 1));
-fs.writeFileSync('img/icono.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#121114" d="M0 0H64V64H0Z"/><path fill="#c8202c" d="M0 54H64V64H0Z"/><path fill="#f3ecdf" d="M31 8h13v26q0 14-14 14-13 0-14-13l10-1q0 5 3 5t2-6z"/></svg>`);
+fs.writeFileSync('img/icono.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#110f0d" d="M0 0H64V64H0Z"/><path fill="#c8202c" d="M0 54H64V64H0Z"/><path fill="#f3ecdf" d="M31 8h13v26q0 14-14 14-13 0-14-13l10-1q0 5 3 5t2-6z"/></svg>`);
 fs.writeFileSync('robots.txt', 'User-agent: *\nDisallow: /\n');
 fs.writeFileSync('verificar.json', JSON.stringify({ demo: true, imagenes_ia: true, tienda: false, restaurante: false, aceptados: { 'RE-04': 'marco.js va antes que nada a propósito: impide meter la web dentro de otra página' }, asistente: { abrir: '#abrirChat', entrada: '#chatTexto' } }, null, 1));
 fs.writeFileSync('_config.yml', '# GitHub Pages: lo interno no se publica\nexclude:\n  - README.md\n  - DESIGN.md\n  - CLAUDE.md\n  - construir.mjs\n  - package.json\n  - verificar.json\n  - ficha.json\n  - fuente/\n  - pruebas/\n');

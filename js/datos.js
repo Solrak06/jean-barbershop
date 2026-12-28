@@ -53,7 +53,7 @@ export const CORTE = {
   fade: { no: 'Sin degradado', bajo: 'Bajo', medio: 'Medio', alto: 'Alto' },
   barba: { no: 'Sin barba', perfilada: 'Perfilada', corta: 'Corta', larga: 'Larga' },
 };
-// Los seis cortes con foto (img/cortes/<clave>.webp): cada uno fija arriba, degradado y los lados de partida.
+// Los seis cortes con foto (img/cortes/<clave>.webp y <clave>-atras.webp): cada uno fija arriba, degradado y los lados de partida.
 export const ESTILOS = {
   rapado: { nombre: 'Rapado', arriba: 'rapado', fade: 'no', lados: '1' },
   bajo: { nombre: 'Degradado bajo', arriba: 'corto', fade: 'bajo', lados: '1' },
@@ -62,6 +62,7 @@ export const ESTILOS = {
   clasico: { nombre: 'Clásico', arriba: 'medio', fade: 'no', lados: '4' },
   largo: { nombre: 'Largo', arriba: 'largo', fade: 'no', lados: '4' },
 };
+export const estiloDe = (c) => Object.keys(ESTILOS).find((k) => ESTILOS[k].arriba === c.arriba && ESTILOS[k].fade === c.fade);
 export const MM = { 0: 'casi piel', 1: '3 mm', 2: '6 mm', 3: '10 mm', 4: '13 mm' };
 export const corteValido = (c) => !!c && Object.keys(CORTE).every((k) => Object.hasOwn(CORTE[k], c[k]));
 export const textoCorte = (c) => `${CORTE.arriba[c.arriba]} arriba, lados al ${c.lados} (${MM[c.lados]}), ${c.fade === 'no' ? 'sin degradado' : `degradado ${c.fade}`}${c.barba === 'no' ? '' : `, barba ${c.barba}`}`;
