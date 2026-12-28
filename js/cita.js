@@ -66,6 +66,7 @@ function pintar() {
   $('total').textContent = c.servicios.length ? textoTotal(c.servicios) : euros(0);
   const verbo = cambiando ? 'Guardar el cambio' : 'Reservar';
   $('reservar').textContent = verbo; $('reservarMovil').textContent = cambiando ? 'Guardar' : c.servicios.length ? `Reservar, ${textoTotal(c.servicios)}` : 'Reservar';
+  $('reservarMovil').hidden = !c.servicios.length || $('mesa').hidden;
   $('dejarCambio').hidden = !cambiando; $('quitarCorte').hidden = !(c.corte && conCorte());
   if (quitado) avisar(quitado);
 
@@ -91,7 +92,7 @@ function pintarMias() {
     q.append(a, b); li.append(p, q); return li;
   }));
 }
-function verFormulario(si) { $('mesa').hidden = !si; $('hecha').hidden = si; $('reservarMovil').hidden = !si; }
+function verFormulario(si) { $('t-cita').classList.toggle('oculto', !si); $('mesa').hidden = !si; $('hecha').hidden = si; if (!si) $('reservarMovil').hidden = true; }
 function cambiar(id) {
   const r = reservas().find((x) => x.id === id); if (!r) return;
   cambiando = id; const { id: _, ...datos } = r; c = datos; verFormulario(true); pintar(); avisar('Cambia lo que quieras y guarda.');

@@ -1,6 +1,6 @@
 {
  "demo": true,
- "imagenes_ia": false,
+ "imagenes_ia": true,
  "tienda": false,
  "restaurante": false,
  "aceptados": {

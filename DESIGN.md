@@ -1,30 +1,31 @@
-# Jean Barbershop · diseño
+# Jean Barbershop · diseño «Última hora»
 
-**Encargo.** Web de una barbería de barrio de Guadalajara. La visita quiere saber el precio, si está abierta y pedir hora. Acción única: pedir cita. Material real: su rótulo, sus precios y su horario. Sin fotos por ahora.
+Dirección B, elegida el 28/12/2026 entre tres propuestas. Sustituye a la versión con dibujos, que se veía infantil.
 
-**Mundo.** El local, según sus fotos del 28/12/2026: pared crema, listones de roble y negro, poste cromado, vinilo azul y rojo con «JEAN» universitario, «Shop» manuscrito y tijeras, y la cinta de franjas del escaparate.
+**Encargo.** Web de una barbería de barrio de Guadalajara. La visita quiere saber el precio, si está abierta y pedir hora. Acción única: pedir cita.
 
-**Idea.** Entrar en la web es entrar en el local. La portada es la esquina del poste; cada pantalla cuelga su rótulo en la pared de listones (`fuente/rotulos.py` deforma la palabra para seguir el arco).
+**Idea.** El local a última hora: ya es de noche, el poste sigue encendido y todavía da tiempo. La luz la ponen las fotos; la web se queda a oscuras alrededor.
 
-**Referencias.** De Attrezzo'S: abierto o cerrado siempre a la vista, probador, plano propio, equipo y contacto fijo en el móvil. De la galería: `raycast` (una forma con color manda), `pitch` (una cosa y grande), `fontshare` (listas con línea, sin tarjetas).
+**Referencias de la galería.** `equinox` (el lugar real, de noche, como protagonista) y `rapha` (titular condensado enorme sobre la foto). El oscuro no es una moda aquí: sale de la hora y del poste.
 
 | Color | Valor | Papel |
 |---|---|---|
-| Azul vinilo | `#1d5fae` | rótulos, enlaces, lo elegido, horario |
-| Rojo vinilo | `#c4202b` | reservar, «Jean», foco, avisos |
-| Pared | `#efe4d0` | fondo |
-| Blanco | `#ffffff` | letra del rótulo, fichas, resumen |
-| Negro listón | `#1b1a1c` | texto, marcos, pie |
-| Marrón | `#554d42` | texto secundario |
+| Negro cálido | `#121114` | fondo |
+| Panel | `#1d1b1f` | fichas, barra, diálogos |
+| Crema | `#f3ecdf` | texto, lo elegido, botones que no reservan, foco |
+| Gris cálido | `#b5ab9c` | texto secundario |
+| Rojo | `#c8202c` | **solo** reservar (`#ff7a80` en avisos sobre negro) |
 
-**Letras.** Big Shoulders 800 (títulos, precios, horas) y Overpass 400–700 (texto), en local.
+**Letras.** Sofia Sans Extra Condensed 700–800 en mayúsculas (títulos, precios, horas, cortes) y Hanken Grotesk (texto). En local, licencia OFL.
 
-**Firma.** La cinta del escaparate: cierra la portada, abre el pie y, en pequeño, marca la pantalla en la que estás.
+**Firma.** El poste que gira de verdad en la portada y las palabras enormes: servicios, cortes, barberos y la hora de tu cita se leen de lejos.
 
-**Dibujos.** Rótulo, poste, cabeza y plano son SVG en `fuente/dibujos.mjs`. El degradado del probador mueve las paradas de un degradado (`js/corte.js`). El plano sale de OpenStreetMap con `fuente/plano.py`.
+**Fotos.** Salen de las del local, retocadas con ChatGPT con la misma luz de noche. Los seis cortes son de IA, sin cara, y se dice en la pantalla. El vídeo es de Dreamina; `Vídeos/montaje/bucle-capas.py` lo hace repetirse sin salto (la escena se funde y el poste da una vuelta exacta).
 
-**Forma.** Sin radios. Botones y fichas con la esquina derecha cortada, como la chapa. Marcos negros gruesos, como el espejo. Espacios en múltiplos de 4.
+**Forma.** Sin radios, sin sombras de adorno, líneas finas. Espacios en múltiplos de 4.
 
-**Movimiento.** El poste da dos vueltas al entrar y se para. Con «reducir movimiento», quieto.
+**Movimiento.** El vídeo, con su botón para pararlo. No se descarga con «reducir movimiento» ni con ahorro de datos y se para fuera de la vista.
 
-**No se hace.** Tarjetas con icono, antetítulos en mayúsculas, sombras de adorno, fotos de banco, botones flotantes que tapen precios. Los listones, solo en la portada, la cabecera y el espejo.
+**Barra de abajo.** WhatsApp, Cómo llegar, Reseñar y Asistente. Los tres primeros enseñan antes una vista previa; sin JavaScript son enlaces normales.
+
+**No se hace.** Dibujos de objetos, tarjetas con icono, antetítulos, rojo en algo que no reserve, fotos de cortes sin avisar de que son de ejemplo.

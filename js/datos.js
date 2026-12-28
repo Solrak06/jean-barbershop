@@ -11,6 +11,7 @@ export const NEGOCIO = {
   telefono: '642 403 548',
   tel: '+34642403548',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Jean%20Barbershop%20Calle%20Felipe%20Solano%20Antelo%208A%20Guadalajara',
+  resena: 'https://share.google/CFnNRFWmBJGDUbNSF', // su ficha de Google; con el identificador del negocio se abriría directamente el formulario
   booksy: BOOKSY,
   consultado: '28 de diciembre de 2026',
 };
@@ -51,6 +52,15 @@ export const CORTE = {
   lados: { 0: 'Al 0', 1: 'Al 1', 2: 'Al 2', 3: 'Al 3', 4: 'Al 4' },
   fade: { no: 'Sin degradado', bajo: 'Bajo', medio: 'Medio', alto: 'Alto' },
   barba: { no: 'Sin barba', perfilada: 'Perfilada', corta: 'Corta', larga: 'Larga' },
+};
+// Los seis cortes con foto (img/cortes/<clave>.webp): cada uno fija arriba, degradado y los lados de partida.
+export const ESTILOS = {
+  rapado: { nombre: 'Rapado', arriba: 'rapado', fade: 'no', lados: '1' },
+  bajo: { nombre: 'Degradado bajo', arriba: 'corto', fade: 'bajo', lados: '1' },
+  medio: { nombre: 'Degradado medio', arriba: 'medio', fade: 'medio', lados: '1' },
+  alto: { nombre: 'Degradado alto', arriba: 'medio', fade: 'alto', lados: '0' },
+  clasico: { nombre: 'Clásico', arriba: 'medio', fade: 'no', lados: '4' },
+  largo: { nombre: 'Largo', arriba: 'largo', fade: 'no', lados: '4' },
 };
 export const MM = { 0: 'casi piel', 1: '3 mm', 2: '6 mm', 3: '10 mm', 4: '13 mm' };
 export const corteValido = (c) => !!c && Object.keys(CORTE).every((k) => Object.hasOwn(CORTE[k], c[k]));
