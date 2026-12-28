@@ -18,6 +18,7 @@ Precios, horario, teléfono y equipo: `js/datos.js`, y después `node construir.
 
     npm run construir
     npm test                                   # casos del asistente y recorridos en Chrome
+    node pruebas/web.mjs --parte 1/3           # los recorridos por partes: 1/3, 2/3 y 3/3 a la vez tardan unos 40 s
     node pruebas/documento.mjs casos.md        # casos de uso con sus respuestas
 
 Los recorridos usan el navegador de la carpeta de ImpactWere (`context/04_Pruebas_y_simulaciones/navegador.mjs`); en otro sitio, variable `NAVEGADOR`.

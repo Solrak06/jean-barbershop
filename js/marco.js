@@ -12,7 +12,15 @@ if (location.protocol === 'http:' && /(^|\.)impactwere\.(com|github\.io)$/.test(
   var real = null, m = new Map(), i;
   try { real = window[n]; real.setItem('_p', '1'); real.removeItem('_p'); return; } catch (e) {}
   try { for (i = 0; i < real.length; i++) m.set(real.key(i), real.getItem(real.key(i))); } catch (e) {}
+  if (n === 'localStorage') window.sinMemoria = true; /* lo lee almacen.js: aquí las reservas no sobreviven al cierre */
   try { Object.defineProperty(window, n, { configurable: true, value: {
     getItem: function (k) { return m.has(String(k)) ? m.get(String(k)) : null; }, setItem: function (k, v) { m.set(String(k), String(v)); }, removeItem: function (k) { m.delete(String(k)); },
     clear: function () { m.clear(); }, key: function (j) { return Array.from(m.keys())[j] || null; }, get length() { return m.size; } } }); } catch (e) {}
 });
+
+/* Movimiento: la clase «mueve» prepara las entradas de cada sección (js/escena.js). Con «reducir movimiento» no se pone y todo está a la vista.
+   Si escena.js no llegara a cargar, a los 3 segundos se quita: nunca queda nada escondido. */
+if (window.IntersectionObserver && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  document.documentElement.classList.add('mueve');
+  setTimeout(function () { if (!window.escena) document.documentElement.classList.remove('mueve'); }, 3000);
+}
