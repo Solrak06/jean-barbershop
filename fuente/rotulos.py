@@ -84,12 +84,11 @@ def rotulo(texto, W, arriba, lado, centro, margen, chaflan, aire):
 
 
 out = {}
-for clave, texto in {'servicios': 'SERVICIOS', 'cita': 'PEDIR CITA', 'local': 'EL LOCAL', 'error': 'NO EXISTE'}.items():
-    out[clave] = {'ancho': rotulo(texto, 1400, 0, 270, 216, 44, 44, 34), 'movil': rotulo(texto, 390, 0, 146, 122, 16, 18, 16)}
-a = rotulo('BARBER', 1400, 50, 446, 366, 44, 48, 46)
-a.update(jean=recta(univ, 'JEAN', 44, 0, 84, 0, 60), shop=recta(script, 'Shop', 1010, 330, 176, -14), sello=[640, 60, 52], poste=[700, 362, 176, 132], H=500)
-m = rotulo('BARBER', 390, 26, 226, 192, 14, 20, 24)
-m.update(jean=recta(univ, 'JEAN', 14, 0, 42, 0, 60), shop=recta(script, 'Shop', 238, 176, 84, -14), sello=[196, 32, 25], poste=[195, 190, 78, 62], H=258)
-out['inicio'] = {'ancho': a, 'movil': m}
+for clave, texto in {'servicios': 'SERVICIOS', 'corte': 'TU CORTE', 'cita': 'PEDIR CITA', 'local': 'EL LOCAL', 'error': 'NO EXISTE'}.items():
+    out[clave] = rotulo(texto, 640, 0, 176, 144, 28, 28, 22)
+# el de la portada, con las proporciones del que tienen en el escaparate
+a = rotulo('BARBER', 900, 74, 520, 430, 40, 46, 42)
+a.update(jean=recta(univ, 'JEAN', 44, 14, 88, 0, 60), shop=recta(script, 'Shop', 590, 392, 176, -14), sello=[420, 88, 56], poste=[450, 430, 200, 128], H=640, tijeras=[450, 590])
+out['inicio'] = a
 (AQUI / 'rotulos.json').write_text(json.dumps(out), encoding='utf8')
 print({k: len(json.dumps(v)) for k, v in out.items()})

@@ -1,5 +1,5 @@
 // Única fuente de datos de la web y del asistente. Si cambia un precio o un horario, se cambia aquí y se lanza `node construir.mjs`.
-// Origen: ficha pública de Jean Barbershop en Booksy, consultada el 28/12/2026. Lo que no consta va en `sinConfirmar`.
+// Origen: precios y equipo, ficha pública de Jean Barbershop en Booksy (28/12/2026); horario y pagos, fotos del local del mismo día.
 const BOOKSY = 'https://booksy.com/es-es/187048_jean-barbershop_barberia_36635_guadalajara';
 
 export const NEGOCIO = {
@@ -39,16 +39,23 @@ export const EQUIPO = [
   { id: 'alejandro', nombre: 'Alejandro' },
 ];
 
-// 0 = domingo … 6 = sábado
-export const HORARIO = {
-  0: [],
-  1: [['10:00', '14:30'], ['16:30', '21:00']],
-  2: [['11:00', '14:30'], ['16:30', '21:00']],
-  3: [['10:00', '14:30'], ['16:30', '21:00']],
-  4: [['11:00', '14:30'], ['16:30', '21:00']],
-  5: [['10:00', '15:45'], ['17:00', '21:00']],
-  6: [['10:00', '15:00']],
+// 0 = domingo … 6 = sábado. Es el horario rotulado en su escaparate (foto del 28/12/2026). Booksy publica otro, partido.
+const SEMANA = [['9:30', '21:00']];
+export const HORARIO = { 0: [], 1: SEMANA, 2: SEMANA, 3: SEMANA, 4: SEMANA, 5: SEMANA, 6: [['9:30', '18:00']] };
+// Lo que anuncian los adhesivos de su mostrador (foto del 28/12/2026)
+export const PAGOS = 'tarjeta (Visa y Mastercard), Bizum, Apple Pay y Google Pay';
+
+// Probador «Tu corte». Los números son los de la máquina y sus milímetros habituales.
+export const CORTE = {
+  arriba: { rapado: 'Rapado', corto: 'Corto', medio: 'Medio', largo: 'Largo' },
+  lados: { 0: 'Al 0', 1: 'Al 1', 2: 'Al 2', 3: 'Al 3', 4: 'Al 4' },
+  fade: { no: 'Sin degradado', bajo: 'Bajo', medio: 'Medio', alto: 'Alto' },
+  barba: { no: 'Sin barba', perfilada: 'Perfilada', corta: 'Corta', larga: 'Larga' },
 };
+export const MM = { 0: 'casi piel', 1: '3 mm', 2: '6 mm', 3: '10 mm', 4: '13 mm' };
+export const corteValido = (c) => !!c && Object.keys(CORTE).every((k) => Object.hasOwn(CORTE[k], c[k]));
+export const textoCorte = (c) => `${CORTE.arriba[c.arriba]} arriba, lados al ${c.lados} (${MM[c.lados]}), ${c.fade === 'no' ? 'sin degradado' : `degradado ${c.fade}`}${c.barba === 'no' ? '' : `, barba ${c.barba}`}`;
+export const servicioDeCorte = (c) => (c.barba !== 'no' ? 'corte_barba' : c.arriba === 'rapado' && c.fade === 'no' ? 'rapado' : 'corte');
 
 export const servicio = (id) => SERVICIOS.find((s) => s.id === id);
 export const barbero = (id) => EQUIPO.find((b) => b.id === id);

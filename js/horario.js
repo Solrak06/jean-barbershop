@@ -53,8 +53,27 @@ export const proximoAbierto = (f, ahora, duracion = 30) => { for (let i = 0; i <
 export function resumenSemana() {
   const grupos = [];
   for (const d of [1, 2, 3, 4, 5, 6, 0]) {
-    const t = textoTramos(d); const g = grupos.find((x) => x.t === t);
-    if (g) g.d.push(d); else grupos.push({ t, d: [d] });
+    const t = textoTramos(d); const g = grupos.at(-1);
+    if (g?.t === t) g.d.push(d); else grupos.push({ t, d: [d] });
   }
-  return grupos.map((g) => `${g.d.map((x) => DIAS[x]).join(' y ')}: ${g.t}`);
+  return grupos.map((g) => `${DIAS[g.d[0]]}${g.d.length > 1 ? ` a ${DIAS[g.d.at(-1)]}` : ''}: ${g.t}`);
+}
+
+// Abierto o cerrado en este momento, para la cabecera
+export function estadoAhora(ahora) {
+  if (festivo(ahora.hoy) && diaSemana(ahora.hoy)) return { abierto: null, texto: `Hoy es ${festivo(ahora.hoy)}: llama antes` };
+  const t = tramos(ahora.hoy).find(([a, b]) => ahora.min >= a && ahora.min < b);
+  if (t) return { abierto: true, texto: `Abierto, hasta las ${corta(t[1])}` };
+  for (let i = 0; i < 8; i++) {
+    const f = sumar(ahora.hoy, i), sig = tramos(f).find(([a]) => i || a > ahora.min);
+    if (sig && !festivo(f)) return { abierto: false, texto: `Cerrado, abre ${i === 0 ? 'hoy' : i === 1 ? 'mañana' : `el ${DIAS[diaSemana(f)]}`} a las ${corta(sig[0])}` };
+  }
+  return { abierto: false, texto: 'Cerrado' };
+}
+export const corta = (m) => aHora(m).replace(/^0/, '');
+// Momento exacto (UTC) de una hora de Madrid, para el archivo de calendario
+export function enUTC(f, min) {
+  const base = Date.parse(`${f}T00:00:00Z`) + min * 60000;
+  for (const h of [1, 2]) { const d = new Date(base - h * 3600000), a = ahoraMadrid(d); if (a.hoy === f && a.min === min) return d; }
+  return new Date(base);
 }

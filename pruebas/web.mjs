@@ -18,44 +18,67 @@ async function abrir(ruta, w = 1440, h = 900, movil = false, js = true) {
 }
 const cerrar = async (p, t) => { ok(!p.errores.length, `${t}: ${p.errores[0]}`); ok(!p.fuera.length, `${t} pide fuera: ${p.fuera[0]}`); await p.browserContext().close(); };
 const txt = (p, s) => p.$eval(s, (e) => e.innerText.replace(/\s+/g, ' '));
-const PAGS = ['', 'servicios.html', 'local.html', 'cita.html', 'privacidad.html', 'no-existe/a/b'];
+const PAGS = ['', 'servicios.html', 'corte.html', 'local.html', 'cita.html', 'privacidad.html', 'no-existe/a/b'];
 
 await Promise.all([
   // cada pantalla en cuatro tamaños: sin desbordes, un h1, menú entero, sin errores
   (async () => { for (const r of PAGS) for (const [w, h, m] of [[1440, 900, false], [768, 1024, true], [390, 844, true], [320, 640, true]]) {
     const p = await abrir(r, w, h, m), id = `${r || 'inicio'} ${w}`;
-    const d = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: screen.width, h1: document.querySelectorAll('h1').length, menu: [...document.querySelectorAll('nav a')].map((a) => a.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.height >= 44), n: document.querySelectorAll('nav a').length }));
-    ok(d.sw <= w, `${id} desborda ${d.sw}`); ok(d.h1 === 1, `${id} h1`); ok(d.menu && d.n === 4, `${id} menú cortado`);
+    const d = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: screen.width, h1: document.querySelectorAll('h1').length, menu: [...document.querySelectorAll('nav a')].filter((a) => a.offsetParent).map((a) => a.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.height >= 44), n: document.querySelectorAll('nav a').length }));
+    ok(d.sw <= w, `${id} desborda ${d.sw}`); ok(d.h1 === 1, `${id} h1`); ok(d.menu && d.n === 5, `${id} menú cortado`);
     if (CAP && w !== 320) { await esperar(300); await p.screenshot({ path: `${CAP}/${(r || 'inicio').replace(/\W+/g, '_')}-${w}.png`, fullPage: w !== 768 }); if (w === 1440 || w === 390) await p.screenshot({ path: `${CAP}/${(r || 'inicio').replace(/\W+/g, '_')}-${w}-vista.png` }); }
     await cerrar(p, id);
   } })(),
   // el menú lleva a cada pantalla y marca dónde estás
-  (async () => { const p = await abrir(''); for (const [t, u] of [['Servicios', 'servicios.html'], ['El local', 'local.html'], ['Cita', 'cita.html'], ['Inicio', '']]) {
+  (async () => { const p = await abrir(''); for (const [t, u] of [['Servicios', 'servicios.html'], ['Tu corte', 'corte.html'], ['El local', 'local.html'], ['Cita', 'cita.html'], ['Inicio', '']]) {
     await Promise.all([p.waitForNavigation(), p.evaluate((x) => [...document.querySelectorAll('nav a')].find((a) => a.textContent === x).click(), t)]);
     ok(p.url() === B + u, `menú ${t} → ${p.url()}`); ok((await txt(p, 'nav [aria-current]')) === t, `marca ${t}`); } await cerrar(p, 'menú'); })(),
-  // de la lista de precios a la cita, hasta el enlace de Booksy
+  // reserva entera: de la lista de precios a la confirmación, y luego cambiarla y anularla
   (async () => { const p = await abrir('servicios.html');
     await Promise.all([p.waitForNavigation(), p.evaluate(() => document.querySelector('a[href$="servicio=rapado"]').click())]);
     ok(await p.$eval('[value=rapado]', (e) => e.checked), 'servicio elegido desde la lista'); ok(/10 €/.test(await txt(p, '#total')), 'total');
-    ok((await p.$eval('#confirmar', (a) => a.href)).endsWith('variantId=2656299'), 'enlace de Booksy al rapado');
-    await p.click('[name=dia]:not(:disabled)'); await p.click('[name=hora]'); await p.click('[value=andres]');
-    ok(/Andrés/.test(await txt(p, '#resumen')) && !/Sin elegir/.test(await txt(p, '#resumen')), 'resumen completo');
-    ok(await p.$$eval('#dias label', (l) => l.filter((x) => /cerrado/.test(x.innerText)).every((x) => x.querySelector('input').disabled)), 'domingo no se puede elegir');
-    await p.reload(); ok(!/Sin elegir/.test(await txt(p, '#resumen')), 'recuerda la cita al recargar');
-    await p.click('[value=rapado]'); await p.click('[value=corte]'); await p.click('[value=recorte_barba]'); ok(/22 €/.test(await txt(p, '#total')), 'suma'); 
-    await p.click('#consejo button'); ok(/20 €/.test(await txt(p, '#total')), 'cambia al conjunto'); await cerrar(p, 'cita'); })(),
+    await p.click('#reservar'); ok(/Elige el día/.test(await txt(p, '#aviso')), 'pide el día'); ok(await p.evaluate(() => document.activeElement.name === 'dia'), 'lleva el foco al día');
+    ok(await p.$$eval('#dias label:nth-child(7n) input', (l) => l.every((x) => x.disabled)), 'los domingos no se pueden elegir');
+    const dias = await p.$$eval('[name=dia]:not(:disabled)', (l) => l.map((x) => x.value)); const dia = dias[1];
+    await p.click(`[name=dia][value="${dia}"]`); await p.click('#reservar'); ok(/Elige la hora/.test(await txt(p, '#aviso')), 'pide la hora');
+    ok(await p.$eval('[name=hora]', (e) => e.value === '570'), 'la primera hora es 9:30');
+    await p.click('[name=hora][value="720"]'); await p.click('[value=andres]'); await p.click('#reservar'); ok(/Escribe tu nombre/.test(await txt(p, '#aviso')), 'pide el nombre');
+    await p.type('#nombre', '<b>Prueba</b>'); await p.reload(); ok(!/Sin elegir/.test(await txt(p, '#resumen')), 'recuerda lo elegido al recargar'); await p.$eval('#nombre', (e) => { e.value = ''; }); await p.type('#nombre', '<b>Prueba</b>'); await p.keyboard.press('Enter'); await esperar(80);
+    ok(!(await p.$eval('#hecha', (e) => e.hidden)) && /Reservada, <b>Prueba/.test(await txt(p, '#hechaTitulo')), 'reserva hecha con Intro, sin interpretar HTML'); ok(/12:00/.test(await txt(p, '#hechaHora')), 'hora en grande');
+    ok(/demostración/.test(await txt(p, '#hecha')) && (await p.$eval('#booksy', (a) => a.href)).endsWith('variantId=2656299'), 'dice que es demostración y enlaza a Booksy');
+    if (CAP) await p.screenshot({ path: `${CAP}/hecha-1440.png` });
+    await p.evaluate(() => { URL.createObjectURL = (b) => { b.text().then((t) => { window.ics = t; }); return '#'; }; }); await p.click('#calendario'); await esperar(60);
+    ok(await p.evaluate((d) => window.ics.includes('BEGIN:VEVENT') && window.ics.includes(d) && /DTSTART:\d{8}T1[01]0000Z/.test(window.ics), dia.replaceAll('-', '')), 'archivo de calendario con su hora');
+    await p.goto(B + 'cita.html'); ok(await p.$$eval('#listaMias li', (l) => l.length === 1), 'la reserva sigue al volver');
+    await p.click('[value=corte]'); await p.click(`[name=dia][value="${dia}"]`); ok(await p.$eval('[name=hora][value="720"]', (e) => e.disabled) && await p.$eval('[name=hora][value="690"]', (e) => !e.disabled), 'no deja dos citas a la vez');
+    await p.click('#listaMias button'); await p.click('[name=hora][value="1020"]'); await p.click('#reservar'); await esperar(60);
+    ok(/Cambiada/.test(await txt(p, '#hechaTitulo')) && /17:00/.test(await txt(p, '#hechaHora')) && await p.$$eval('#listaMias li', (l) => l.length === 1), 'cambiar no duplica');
+    await p.click('#listaMias li button:last-child'); ok(await p.$$eval('#listaMias li', (l) => l.length === 1), 'anular pide confirmación'); await p.click('#listaMias li button:last-child'); ok(await p.$eval('#mias', (e) => e.hidden), 'anulada'); ok(!(await p.$eval('#mesa', (e) => e.hidden)), 'vuelve al formulario');
+    await cerrar(p, 'reserva'); })(),
+  (async () => { const p = await abrir('cita.html'); await p.click('[value=corte]'); await p.click('[value=recorte_barba]'); ok(/22 €/.test(await txt(p, '#total')), 'suma'); await p.click('#consejo button'); ok(/20 €/.test(await txt(p, '#total')), 'cambia al conjunto'); await cerrar(p, 'suma'); })(),
+  // probador: cambia el dibujo y viaja a la cita; en el móvil se reserva desde la barra de abajo
+  (async () => { const p = await abrir('corte.html', 390, 844, true); const foto = () => p.$eval('#cabeza', (s) => s.outerHTML); const vistas = new Set();
+    for (const v of ['rapado', 'corto', 'medio', 'largo']) for (const f of ['no', 'bajo', 'medio', 'alto']) for (const l of [0, 4]) { await p.evaluate((v, f, l) => { for (const [n, x] of [['arriba', v], ['fade', f], ['lados', l]]) { const i = document.querySelector(`[name=${n}][value="${x}"]`); if (!i.checked) i.click(); } }, v, f, l); vistas.add(await foto()); }
+    ok(vistas.size === 32, `cada corte se dibuja distinto (${vistas.size})`);
+    await p.evaluate(() => { document.querySelector('[name=barba][value=no]').click(); }); ok(/14 €/.test(await txt(p, '#cortePrecio')) && !/barba/.test(await txt(p, '#corteTexto')), 'sin barba, precio de corte');
+    await p.evaluate(() => { document.querySelector('[name=barba][value=corta]').click(); }); ok(/20 €/.test(await txt(p, '#cortePrecio')), 'con barba, 20 €');
+    await Promise.all([p.waitForNavigation(), p.tap('#corteCita')]); ok(/Largo arriba, lados al 4/.test(await txt(p, '#resumen')) && /Corte \+ barba/.test(await txt(p, '#resumen')), 'el corte llega a la cita');
+    await p.tap('#reservarMovil'); await esperar(60); await p.evaluate(() => document.querySelectorAll('[name=dia]:not(:disabled)')[1].click()); await p.evaluate(() => document.querySelector('[name=hora]:not(:disabled)').click()); await p.type('#nombre', 'Prueba'); if (CAP) await p.screenshot({ path: `${CAP}/cita-llena-390.png`, fullPage: true });
+    await p.tap('#reservarMovil'); await esperar(100); ok(/Reservada/.test(await txt(p, '#hechaTitulo')) && /Largo arriba/.test(await txt(p, '#hechaResumen')), 'reserva en el móvil con el corte'); if (CAP) await p.screenshot({ path: `${CAP}/hecha-390.png`, fullPage: true }); await cerrar(p, 'probador'); })(),
+  // estado de la cabecera y equipo
+  (async () => { const p = await abrir('local.html'); ok(/^(Abierto|Cerrado|Hoy es)/.test(await txt(p, '.estado')), 'abierto o cerrado'); ok(await p.$$eval('.es-hoy', (l) => l.length === 1), 'marca hoy'); await Promise.all([p.waitForNavigation(), p.click('.equipo li:nth-child(2) a')]); ok(await p.$eval('[value=andres]', (e) => e.checked), 'barbero elegido desde el equipo'); await cerrar(p, 'local'); })(),
   // asistente con teclado: prepara la cita, sigue al cambiar de pantalla y rellena «Tu cita»
   (async () => { const p = await abrir(''); await p.focus('#abrirChat'); await p.keyboard.press('Enter');
     const di = async (t) => { await p.type('#chatTexto', t); await p.keyboard.press('Enter'); await esperar(60); return txt(p, '#chatMsgs .msg:last-child'); };
     ok(/automático/.test(await txt(p, '#chatMsgs')), 'saludo automático'); ok(/14 €/.test(await di('cuanto cuesta el corte')), 'precio');
-    const r = await di('cita corte y barba el lunes que viene a las 18 con hector'); ok(/Confirmar en Booksy/.test(r) && /18:00/.test(r) && /Héctor/.test(r), `ticket: ${r}`);
+    const r = await di('cita corte y barba el lunes que viene a las 18 con hector'); ok(/Terminar la reserva/.test(r) && /18:00/.test(r) && /Héctor/.test(r), `ticket: ${r}`);
     await di('<img src=x onerror=alert(1)>'); ok(!(await p.$('#chatMsgs img')), 'sin HTML');
     if (CAP) await p.screenshot({ path: `${CAP}/chat-1440.png` });
-    await p.goto(B + 'cita.html'); ok(!(await p.$eval('#chat', (e) => e.hidden)), 'el chat sigue abierto'); ok(/18:00/.test(await txt(p, '#resumen')) && /Héctor/.test(await txt(p, '#resumen')), 'la cita del chat llega a la pantalla');
+    await p.goto(B + 'cita.html'); ok(!(await p.$eval('#chat', (e) => e.hidden)), 'el chat sigue abierto'); ok(/18:00 a 18:40/.test(await txt(p, '#resumen')) && /Héctor/.test(await txt(p, '#resumen')), 'la cita del chat llega a la pantalla');
     await p.focus('#chatTexto'); await p.keyboard.press('Escape'); ok(await p.$eval('#abrirChat', (e) => document.activeElement === e), 'Esc cierra y devuelve el foco'); await cerrar(p, 'chat'); })(),
   (async () => { const p = await abrir('', 390, 844, true); await p.tap('#abrirChat'); await esperar(100); await p.type('#chatTexto', 'cita rapado el lunes que viene a las 12'); await p.keyboard.press('Enter'); await esperar(100); if (CAP) await p.screenshot({ path: `${CAP}/chat-390.png` }); const b = await p.$eval('#chatForm button', (e) => e.getBoundingClientRect().bottom); ok(b <= 844, 'el envío del chat cabe'); await cerrar(p, 'chat móvil'); })(),
   // sin JavaScript se ven precios, horario, teléfono y Booksy; con almacenamiento roto no falla
   (async () => { const p = await abrir('cita.html', 390, 844, true, false); ok(/642 403 548/.test(await p.content()) && !!(await p.$('noscript, main a[href*=booksy]')), 'sin JavaScript'); await cerrar(p, 'sin JS'); })(),
-  (async () => { const p = await abrir(''); await p.evaluate(() => { sessionStorage.setItem('jean-chat', '{"msgs":[{}],"estado":{}}'); sessionStorage.setItem('jean-cita', '{"servicios":"x","dia":5,"hora":"<b>"}'); }); await p.goto(B + 'cita.html#servicio=<script>'); ok(/Sin elegir/.test(await txt(p, '#resumen')), 'datos guardados corruptos'); await cerrar(p, 'corrupto'); })(),
+  (async () => { const p = await abrir(''); await p.evaluate(() => { sessionStorage.setItem('jean-chat', '{"msgs":[{}],"estado":{}}'); sessionStorage.setItem('jean-cita', '{"servicios":"x","dia":5,"hora":"<b>","corte":{"arriba":"__proto__"},"nombre":7}'); localStorage.setItem('jean-reservas', '[null,3,{"id":1,"dia":"2099-99-99"}]'); sessionStorage.setItem('jean-corte', '[]'); }); await p.goto(B + 'cita.html#servicio=<script>'); ok(/Sin elegir/.test(await txt(p, '#resumen')), 'datos guardados corruptos'); await cerrar(p, 'corrupto'); })(),
 ]);
 await nav.close(); srv.close(); console.log(`${n - mal}/${n} bien en la web`); process.exit(mal ? 1 : 0);

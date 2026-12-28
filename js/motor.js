@@ -1,6 +1,6 @@
 // Motor del asistente: reglas fijas, sin IA y sin red. Entra un texto y el estado; salen las respuestas y el estado nuevo.
 // Se prueba en Node (pruebas/asistente.mjs) y lo usa la web (chat.js).
-import { NEGOCIO as N, SERVICIOS, EQUIPO, servicio, barbero, precio, euros, minutos } from './datos.js';
+import { NEGOCIO as N, SERVICIOS, EQUIPO, servicio, barbero, precio, euros, minutos, PAGOS, textoCorte } from './datos.js';
 import * as H from './horario.js';
 
 const TEL = N.telefono;
@@ -110,14 +110,14 @@ function unaHora(t, esperando) {
   let h = +m[1], mi = +(m[2] || 0); const q = m[3] || '';
   if (h > 23 || mi > 59) return null;
   if (/media/.test(q)) mi = 30; else if (/menos/.test(q)) { h -= 1; mi = 45; } else if (/cuarto/.test(q)) mi = 15;
-  if (h < 10 && !/de la manana/.test(t)) h += 12; // la barbería abre de 10 a 21: «a las 5» son las 17
+  if ((h < 9 || (h === 9 && /de la (?:tarde|noche)/.test(t))) && !/de la manana/.test(t)) h += 12; // abre de 9:30 a 21: «a las 5» son las 17
   return h * 60 + mi;
 }
 function buscarFranja(n) {
-  let m = n.match(/antes de las? (\d{1,2})/); if (m) return [0, (+m[1] < 10 ? +m[1] + 12 : +m[1]) * 60];
-  m = n.match(/(?:despues de|a partir de|desde) las? (\d{1,2})/); if (m) return [(+m[1] < 10 ? +m[1] + 12 : +m[1]) * 60, 1440];
-  if (/(?:por|de|a) la tarde|esta tarde|\btardes?\b(?!s)/.test(n) && !/buenas tardes/.test(n)) return [16 * 60, 1440];
-  if (/(?:por|de|a) la manana|esta manana/.test(n)) return [0, 16 * 60];
+  let m = n.match(/antes de las? (\d{1,2})/); if (m) return [0, (+m[1] < 9 ? +m[1] + 12 : +m[1]) * 60];
+  m = n.match(/(?:despues de|a partir de|desde) las? (\d{1,2})/); if (m) return [(+m[1] < 9 ? +m[1] + 12 : +m[1]) * 60, 1440];
+  if (/(?:por|de|a) la tarde|esta tarde|\btardes?\b(?!s)/.test(n) && !/buenas tardes/.test(n)) return [14 * 60, 1440];
+  if (/(?:por|de|a) la manana|esta manana/.test(n)) return [0, 14 * 60];
   return null;
 }
 const LO_ANTES = /lo antes posible|cuanto antes|primer hueco|primera hora libre|lo mas pronto/;
@@ -136,7 +136,6 @@ function buscarBarbero(n) {
 
 /* ---------- Datos que no constan ---------- */
 const SIN_DATO = [
-  [/tarjeta(?! regalo)|bizum|efectivo|datafono|como (?:se )?pag\w*|pagar\b|formas? de pago/, 'las formas de pago'],
   [/parking|aparcar\w*|aparcamiento|donde dejo el coche/, 'el aparcamiento'],
   [/silla de ruedas|accesib\w*|movilidad reducida|escalon\w*|rampa/, 'el acceso sin escalones'],
   [/regalo|bonos?\b/, 'las tarjetas regalo o los bonos'],
@@ -218,9 +217,9 @@ export function responder(entrada, previo, ahora) {
   if (INGLES.test(n) && !ESPANOL.test(n)) {
     const r = [];
     if (/how much|price|cost|haircut|beard/.test(n)) r.push(`Haircut ${euros(14)}, haircut + beard ${euros(20)}, beard trim ${euros(8)}. The full list is on the Servicios page.`);
-    if (/open|time|hours|when/.test(n)) r.push('Mon and Wed 10:00–14:30 and 16:30–21:00. Tue and Thu 11:00–14:30 and 16:30–21:00. Fri 10:00–15:45 and 17:00–21:00. Sat 10:00–15:00. Closed on Sunday.');
+    if (/open|time|hours|when/.test(n)) r.push('Mon to Fri 9:30–21:00. Sat 9:30–18:00. Closed on Sunday.');
     if (/where|address/.test(n)) r.push(`${N.direccion}, ${N.cp} ${N.ciudad}.`);
-    if (/book|appointment/.test(n)) { r.push('You can book on Booksy, where you see the free slots.'); out.acciones.push('booksy'); }
+    if (/book|appointment/.test(n)) { r.push('You can pick a day and time on the Cita page.'); out.acciones.push('cita'); }
     if (/thank|bye/.test(n) && !r.length) r.push('You are welcome. Bye.');
     if (!r.length) r.push(`Hi, I am the automatic assistant of ${N.nombre}, not a person. Ask me about prices, opening hours or booking, or call ${TEL}.`);
     r.forEach(di); return fin();
@@ -272,23 +271,25 @@ export function responder(entrada, previo, ahora) {
     if (!precioQ && !horarioQ) { e.cita = null; return fin('salud'); }
   }
   if (cambiar && !(activa && !/mi cita|tengo/.test(n))) {
-    di(`Las citas ya hechas no las veo ni las toco desde aquí. Cámbiala o anúlala en Booksy, donde la pediste, o llama al ${TEL}. Hasta que la cambies, la tuya sigue en pie.`);
-    out.acciones.push('booksy'); llamar(); return fin('cambiar');
+    di(`Las citas ya hechas no las veo ni las toco desde aquí. Si la pediste en esta web, se cambia o se anula en la pantalla Cita. Si fue en Booksy, allí o en el ${TEL}. Hasta que la cambies, la tuya sigue en pie.`);
+    out.acciones.push('cita', 'booksy'); llamar(); return fin('cambiar');
   }
   if (!/descuento|\b\d0\b/.test(n) && e.tema !== 'descuento' && /(?:ya|entonces|esta|queda|tengo)\b[^?]{0,25}(?:reservad|confirmad|apuntad)/.test(n)) {
-    di('No, todavía no hay cita: aquí solo se prepara. Existe cuando la confirmas en Booksy.');
-    if (e.cita?.paso === 'lista') out.acciones.push('ticket'); else out.acciones.push('booksy');
+    di('No, todavía no hay cita: aquí solo se prepara. Se termina en la pantalla Cita, y allí salen también las que ya tengas.');
+    if (e.cita?.paso === 'lista') out.acciones.push('ticket'); else out.acciones.push('cita');
     return fin('cita');
   }
   if (/llego tarde|llegar tarde|voy a tardar|me retraso|retraso/.test(n)) { di(`Avisa por teléfono cuanto antes: ${TEL}. Ellos te dicen si pueden esperarte.`); llamar(); temas.push('tarde'); }
   if (/eres (?:un |una )?(?:bot|robot|persona|maquina|humano|ia)|quien eres|con quien hablo/.test(n)) { di('Soy un asistente automático con respuestas fijas. No soy una persona.'); temas.push('quien'); }
-  if (/es (?:la|vuestra|su) web oficial|web oficial|impactwere/.test(n)) { di(`Esta web es una propuesta de ImpactWere para ${N.nombre}. Todavía no es su web oficial.`); temas.push('web'); }
+  if (/web oficial|impactwere|demostracion|\bdemo\b|es de verdad|reserva real/.test(n)) { di(`Esta web es una propuesta de ImpactWere para ${N.nombre}. Todavía no es su web oficial y sus reservas son de demostración: no llegan a la barbería.`); temas.push('web'); }
   const noHay = n.match(new RegExp(NO_HAY.source, 'g'));
   if (noHay) { di(`${may(lista([...new Set(noHay)].map((x) => (x === 'unas' ? 'uñas' : x))))}: no está en su lista de servicios. Lo que sí hacen es pelo, barba, color y cejas.`); temas.push('nohay'); }
   if (/corte de (?:mujer|chica|senora)|\bmujer(?:es)?\b(?!.*\bmi mujer)|\bchicas?\b|unisex/.test(n) && !/mi mujer/.test(n)) { di(`En su lista no hay un corte de mujer con precio propio. Pregúntalo en el ${TEL}.`); llamar(); temas.push('mujer'); }
   const crio = /\bnin[oa]s?\b|infantil|\bcrio|\bpeques?\b|mi hij[oa]|mis hij/.test(n);
   if (crio && !e.cita?.avisoCrio) { di(`No consta un precio infantil: en la lista el corte es ${precio(servicio('corte'))}. Si es para un niño, confírmalo en el ${TEL}.`); llamar(); temas.push('crio'); }
   if (/descuento|oferta|promocion|rebaja|cupon|gratis|mas barato por/.test(n) || (e.tema === 'descuento' && /confirm|promet|entonces|seguro/.test(n))) { di('No puedo aplicar ni prometer descuentos: los precios son los de la lista. El corte de jubilado sí tiene precio propio, 8 o 10 €.'.replace('10 €', euros(10))); temas.push('descuento'); }
+  if (/tarjeta(?! regalo)|bizum|efectivo|datafono|como (?:se )?pag\w*|pagar\b|formas? de pago|apple pay|google pay/.test(n)) { di(`En su mostrador anuncian ${PAGOS}.${/efectivo/.test(n) ? ` El efectivo no me consta: pregúntalo en el ${TEL}.` : ''}`); temas.push('pago'); }
+  if (/que (?:corte|degradado|peinado) (?:me|es|elijo|hacerme)|diferencia (?:entre|de)|como (?:me )?(?:quedaria|queda)|no se (?:que|como) (?:corte|hacerme|pedir\w*|explicar\w*)|probador|recomiend\w*/.test(n)) { di('En «Tu corte» eliges el largo, los lados, el degradado y la barba, lo ves dibujado y lo añades a la cita.'); out.acciones.push('corte'); temas.push('corte'); }
   const faltan = [...new Set(SIN_DATO.filter(([re]) => re.test(n)).map((x) => x[1]))];
   if (faltan.length) { di(`No tengo confirmado ${faltan.length > 1 ? 'nada sobre ' : 'el dato sobre '}${lista(faltan)}. Pregúntalo en el ${TEL}.`); llamar(); temas.push('nodato'); }
   if (/opinion\w*|resenas?|valoracion\w*|que tal (?:cortan|trabajan|son)/.test(n)) { di('Las reseñas de sus clientes están en su ficha de Booksy.'); out.acciones.push('booksy'); temas.push('opiniones'); }
@@ -320,7 +321,7 @@ export function responder(entrada, previo, ahora) {
 
   /* 9. Cita */
   const datosPersonales = /a nombre de|me llamo|mi (?:telefono|numero|nombre|movil) es|\b[67]\d{8}\b/.test(n);
-  if (datosPersonales) di('No hace falta que me des nombre ni teléfono: Booksy te los pide al reservar.');
+  if (datosPersonales) di('No hace falta que me des nombre ni teléfono. El nombre lo pones al reservar, en la pantalla Cita.');
   const hayDato = servs.length || dia || hora !== null || franja || barb || LO_ANTES.test(n);
   const pideCita = !noCita && !(sinCita && !dia) && (quiere || n === 'cita' || (hayDato && !pregunta && !temas.length && (servs.length || dia) && e.tema !== 'horario') || (servs.length && dia && !/^(?:y )/.test(n)) || (dia && hora !== null && !temas.length));
   if (activa || e.cita ? (hayDato || pideCita || barbaDuda || jubDuda) && !noCita && !(temas.length && !servs.length && !dia && hora === null) : pideCita) return iniciar();
@@ -376,7 +377,7 @@ export function responder(entrada, previo, ahora) {
       if (c.dia !== dia.f && hora === null && c.hora !== null && H.problemaHora(dia.f, c.hora, duracion(c.servicios), ahora)) { aviso = `A las ${H.aHora(c.hora)} no puede ser ese día. `; c.hora = null; }
       c.dia = dia.f;
     }
-    if (LO_ANTES.test(n)) { c.dia = H.proximoAbierto(ahora.hoy, ahora, duracion(c.servicios)); if (c.servicios.length) c.hora = H.horas(c.dia, duracion(c.servicios), ahora)[0]; di('La primera hora en la que da tiempo, según el horario; si está libre lo dice Booksy.'); }
+    if (LO_ANTES.test(n)) { c.dia = H.proximoAbierto(ahora.hoy, ahora, duracion(c.servicios)); if (c.servicios.length) c.hora = H.horas(c.dia, duracion(c.servicios), ahora)[0]; di('La primera hora en la que da tiempo, según el horario.'); }
     if (hora !== null) c.hora = hora;
     return seguir(aviso);
   }
@@ -415,7 +416,7 @@ export function responder(entrada, previo, ahora) {
       c.paso = 'hora'; const salto = Math.max(1, Math.ceil(hs.length / 6)); opciones(...hs.filter((_, i) => i % salto === 0).slice(0, 6).map(H.aHora)); return fin('cita');
     }
     c.paso = 'lista';
-    di(`${t}Lo tienes preparado${c.para ? ` para tu ${c.para}` : ''}. Todavía no es una cita: confírmala en Booksy, que es donde se ve si esa hora está libre.`);
+    di(`${t}Lo tienes preparado${c.para ? ` para tu ${c.para}` : ''}. Todavía no es una cita: pon tu nombre en la pantalla Cita y resérvala.`);
     out.acciones.push('ticket');
     if (c.otro) { di(`Falta la de tu ${c.otro}: va aparte.`); opciones(`Cita para mi ${c.otro}: ${H.DIAS[H.diaSemana(c.dia)]} ${+c.dia.slice(8)}`); }
     else if (!c.barbero) opciones(...EQUIPO.map((b) => `Con ${b.nombre}`), 'Cambiar la hora');
@@ -431,5 +432,6 @@ export const lineasTicket = (c, hoy) => [
   ['Barbero', c.barbero ? barbero(c.barbero).nombre : 'El que esté libre'],
   ['Día', c.dia ? may(H.fechaLarga(c.dia)) : 'Sin elegir'],
   ['Hora', c.hora != null ? H.aHora(c.hora) : 'Sin elegir'],
+  ...(c.corte ? [['Corte', textoCorte(c.corte)]] : []),
   ...(c.para ? [['Para', `Tu ${c.para}`]] : []),
 ];

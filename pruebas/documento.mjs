@@ -12,9 +12,9 @@ Salen de la plantilla de peluquería (\`BOT_peluqueria-bot\`) y de la memoria ge
 | Función | Asistente de esta web | Bot de WhatsApp de la plantilla |
 |---|---|---|
 | Precios, duración, horario, dirección, equipo | Sí | Sí |
-| Preparar la cita (servicio, barbero, día, hora, para quién) | Sí, y la confirma el cliente en Booksy | La crea en su propia agenda |
-| Saber si una hora está libre | No: solo si está abierto y si da tiempo. Lo dice Booksy | Sí, con su agenda |
-| Cambiar o anular una cita | No: manda a Booksy o al teléfono | Sí, por el número de quien escribe |
+| Preparar la cita (servicio, barbero, día, hora, para quién) | Sí, y se termina en la pantalla Cita. Es una demostración: la reserva se queda en el navegador | La crea en su propia agenda |
+| Saber si una hora está libre | No: solo si está abierto, si da tiempo y si no choca con otra tuya | Sí, con su agenda |
+| Cambiar o anular una cita | Lleva a la pantalla Cita, donde están los botones de cambiar y anular | Sí, por el número de quien escribe |
 | Recordatorios y panel del negocio | No | Sí |
 | Pasar a una persona | Da el teléfono | Avisa en el panel |
 
@@ -24,11 +24,11 @@ Si siguen con Booksy, un bot con agenda propia duplicaría las citas. Hay que de
 
 El asistente contesta «no lo tengo confirmado» a todo esto; con la respuesta pasa a ser un caso más:
 
-1. Formas de pago (efectivo, tarjeta, Bizum).
+1. Si aceptan efectivo. Tarjeta, Bizum, Apple Pay y Google Pay sí: están en los adhesivos del mostrador.
 2. Si atienden sin cita y cuánto esperan a quien llega tarde.
 3. Precio y edad del corte infantil, y si cortan a mujeres.
 4. Qué diferencia hay entre «corte jubilado» y «corte jubilado con pelo».
-5. Horario en festivos, Nochebuena y Nochevieja.
+5. Qué horario manda: el escaparate pone 9:30 a 21:00 (sábados hasta las 18:00) y Booksy, uno partido. Y qué hacen en festivos, Nochebuena y Nochevieja.
 6. Aparcamiento, acceso sin escalones, tarjetas regalo, venta de productos.
 7. Si el 642 403 548 tiene WhatsApp, y sus redes sociales.
 8. Qué servicios hace cada barbero y qué días está.

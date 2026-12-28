@@ -1,8 +1,8 @@
 // Ventana del asistente. Todo se pinta con textContent: nada de lo que se escribe llega como HTML.
-import { NEGOCIO as N, servicio, enlaceBooksy } from './datos.js';
+import { NEGOCIO as N } from './datos.js';
 import { ahoraMadrid } from './horario.js';
 import { responder, saludo, estadoInicial, lineasTicket, textoTotal } from './motor.js';
-import { leer, guardar, guardarCita } from './almacen.js';
+import { leer, guardar, leerCita, guardarCita } from './almacen.js';
 
 const $ = (id) => document.getElementById(id);
 const boton = $('abrirChat'), chat = $('chat'), msgs = $('chatMsgs'), op = $('chatOp'), texto = $('chatTexto');
@@ -14,14 +14,13 @@ const nodo = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.
 const enlace = (href, txt, fuera, cls = '') => { const a = nodo('a', cls, txt); a.href = href; if (fuera) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; };
 const ACC = {
   llamar: () => enlace(`tel:${N.tel}`, `Llamar al ${N.telefono}`), booksy: () => enlace(N.booksy, 'Abrir Booksy', true),
+  cita: () => enlace('cita.html', 'Ir a la pantalla Cita'), corte: () => enlace('corte.html', 'Abrir «Tu corte»'),
   mapa: () => enlace(N.mapa, 'Abrir en Google Maps', true), servicios: () => enlace('servicios.html', 'Ver todos los precios'),
 };
 function pintarTicket(c) {
   const t = nodo('div', 'chat-ticket'), dl = nodo('dl');
   for (const [a, b] of lineasTicket(c)) { const d = nodo('div'); d.append(nodo('dt', '', a), nodo('dd', '', b)); dl.append(d); }
-  const uno = c.servicios.map(servicio).sort((a, b) => b.min - a.min)[0];
-  t.append(dl, nodo('p', 'chat-total', `Total ${textoTotal(c.servicios)}`), enlace(enlaceBooksy(uno), 'Confirmar en Booksy', true, 'boton'), enlace('cita.html', 'Ver o cambiar la cita'));
-  if (c.servicios.length > 1) t.append(nodo('p', '', 'En Booksy, usa «Añadir otro servicio» para sumar el resto.'));
+  t.append(dl, nodo('p', 'chat-total', `Total ${textoTotal(c.servicios)}`), enlace('cita.html#terminar', 'Terminar la reserva', false, 'boton'));
   return t;
 }
 function pintarMsg(m) {
@@ -43,7 +42,7 @@ function decir(t) {
   const { estado, ...r } = responder(t, S.estado, ahoraMadrid());
   S.estado = estado;
   const bot = { bot: 1, ...r };
-  if (r.acciones.includes('ticket')) { bot.ticket = structuredClone(estado.cita); guardarCita(estado.cita); dispatchEvent(new Event('jean:cita')); }
+  if (r.acciones.includes('ticket')) { bot.ticket = structuredClone(estado.cita); const antes = leerCita(); guardarCita({ ...antes, ...estado.cita, corte: antes.corte, nombre: antes.nombre }); dispatchEvent(new Event('jean:cita')); }
   S.msgs.push(yo, bot); pintarMsg(yo); pintarMsg(bot);
   while (S.msgs.length > 40) { S.msgs.shift(); msgs.firstElementChild.remove(); }
   pintarOpciones(); abajo(); guardar('jean-chat', S);
