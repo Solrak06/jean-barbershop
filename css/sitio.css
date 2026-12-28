@@ -149,6 +149,7 @@ nav .boton { margin-left: 8px; } nav .boton[aria-current] { background: var(--az
 .turno + .turno { margin-top: 20px; } .turno > p { margin-bottom: 8px; font-size: var(--t2); color: var(--tinta2); }
 .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } .horas .ficha span { justify-content: center; padding-inline: 4px; }
 .campo { width: min(100%, 420px); min-height: 56px; padding: 4px 16px 0; border: 2px solid var(--tinta); border-radius: 0; background: var(--blanco); font-size: var(--t4); }
+.nota { margin-top: 8px; font-size: var(--t2); color: var(--tinta2); } .nota a { display: inline-flex; align-items: center; min-height: 44px; }
 .consejo:not(:empty) { margin-top: 12px; }
 .ticket, .hecha-lado { background: var(--blanco); padding: 28px; clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 24px, 100% 100%, 0 100%); }
 .ticket { position: sticky; top: 96px; } .ticket h2 { font-size: var(--t5); margin-bottom: 12px; }

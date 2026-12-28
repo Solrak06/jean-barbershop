@@ -204,7 +204,7 @@ pagina({
 <fieldset><legend>¿Con quién?</legend><div class="opciones"><label class="ficha"><input type="radio" name="barbero" value="" checked><span>El que esté libre</span></label>${EQUIPO.map((b) => `<label class="ficha"><input type="radio" name="barbero" value="${b.id}"><span>${b.nombre}</span></label>`).join('')}</div></fieldset>
 <fieldset><legend id="t-dia">¿Qué día?</legend><div class="semana" aria-hidden="true">${'LMXJVSD'.split('').map((d) => `<span>${d}</span>`).join('')}</div><div class="calendario" id="dias"></div></fieldset>
 <fieldset><legend>¿A qué hora?</legend><div id="horas"></div></fieldset>
-<fieldset><legend><label for="nombre">¿A nombre de quién?</label></legend><input type="text" class="campo" id="nombre" name="nombre" maxlength="40" autocomplete="given-name" enterkeyhint="done"></fieldset>
+<fieldset><legend><label for="nombre">¿A nombre de quién?</label></legend><input type="text" class="campo" id="nombre" name="nombre" maxlength="40" autocomplete="given-name" enterkeyhint="done" aria-describedby="n-nombre"><p class="nota" id="n-nombre">Tu nombre se queda en tu navegador. <a href="privacidad.html">Privacidad</a></p></fieldset>
 </form>
 <aside class="ticket" aria-labelledby="t-ticket">
 <h2 id="t-ticket">Tu cita</h2>
