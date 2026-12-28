@@ -1,5 +1,5 @@
 // Pantalla Cita: elegir, reservar, cambiar y anular. Es una demostración: las reservas se quedan en este navegador.
-import { NEGOCIO as N, servicio, barbero, euros, precio, minutos, enlaceBooksy, textoCorte } from './datos.js';
+import { NEGOCIO as N, servicio, barbero, euros, precio, minutos, enlaceBooksy, textoCorte, estiloDe } from './datos.js';
 import { ahoraMadrid, sumar, horas, diaSemana, festivo, tramos, fechaLarga, corta, enUTC, MESES } from './horario.js';
 import { total, duracion, textoTotal } from './motor.js';
 import { leerCita, guardarCita, leerReservas, guardarReservas } from './almacen.js';
@@ -9,9 +9,10 @@ const may = (t) => t[0].toUpperCase() + t.slice(1);
 const nodo = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let c = leerCita(), cambiando = null, hecha = null;
 function deEnlace() {
-  const q = new URLSearchParams(location.hash.slice(1)), s = q.get('servicio'), b = q.get('barbero');
+  const q = new URLSearchParams(location.hash.slice(1)), s = q.get('servicio'), b = q.get('barbero'), d = q.get('dia'), { hoy } = ahoraMadrid();
   if (servicio(s) && !c.servicios.includes(s)) c.servicios = [s];
   if (barbero(b)) c.barbero = b;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && d >= hoy && d <= sumar(hoy, 60)) { c.dia = d; c.hora = null; }
   if (location.hash && location.hash !== '#contenido') history.replaceState(null, '', location.pathname);
 }
 const reservas = () => leerReservas(ahoraMadrid().hoy);
@@ -63,6 +64,7 @@ function pintar() {
     ['Hora', c.hora !== null ? `${corta(c.hora)} a ${corta(c.hora + dur)}` : 'Sin elegir'],
   ];
   $('resumen').replaceChildren(...filas.map(([a, b]) => { const d = nodo('div'); d.append(nodo('dt', '', a), nodo('dd', b === 'Sin elegir' ? 'falta' : '', b)); return d; }));
+  const estilo = c.corte && conCorte() ? estiloDe(c.corte) : null, foto = $('ticketFoto'); foto.hidden = !estilo; if (estilo && foto.dataset.estilo !== estilo) { foto.dataset.estilo = estilo; foto.src = `img/cortes/${estilo}-m.webp`; }
   $('total').textContent = c.servicios.length ? textoTotal(c.servicios) : euros(0);
   const verbo = cambiando ? 'Guardar el cambio' : 'Reservar';
   $('reservar').textContent = verbo; $('reservarMovil').textContent = cambiando ? 'Guardar' : c.servicios.length ? `Reservar, ${textoTotal(c.servicios)}` : 'Reservar';
@@ -92,6 +94,8 @@ function pintarMias() {
     q.append(a, b); li.append(p, q); return li;
   }));
 }
+// el botón fijo del móvil se aparta cuando ya se ve el de «Tu cita»
+new IntersectionObserver(([e]) => $('reservarMovil').classList.toggle('sobra', e.isIntersecting), { rootMargin: '0px 0px -64px' }).observe($('reservar'));
 function verFormulario(si) { $('t-cita').classList.toggle('oculto', !si); $('mesa').hidden = !si; $('hecha').hidden = si; if (!si) $('reservarMovil').hidden = true; }
 function cambiar(id) {
   const r = reservas().find((x) => x.id === id); if (!r) return;

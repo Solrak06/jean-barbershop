@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#121114">
+<meta name="theme-color" content="#110f0d">
 <meta name="color-scheme" content="dark">
 <title>Tu corte · Jean Barbershop, Guadalajara</title>
 <meta name="description" content="Mira seis cortes en foto, elige el número de la máquina en los lados y la barba, y añádelo a tu cita.">
@@ -20,37 +20,38 @@
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="preload" href="fuentes/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/cortes/medio.webp" fetchpriority="high">
 <link rel="stylesheet" href="css/sitio.css">
 </head>
 <body class="pag-corte">
 <a class="salto" href="#contenido">Saltar al contenido</a>
+<aside class="aviso" aria-label="Aviso">Propuesta de <a href="privacidad.html">ImpactWere</a>. No es la web oficial.</aside>
 <header class="cabecera">
-<p class="aviso">Propuesta de <a href="privacidad.html">ImpactWere</a>. No es la web oficial.</p>
 <div class="arriba">
 <a class="marca" href="./"><img src="img/logo.webp" width="440" height="328" alt="Jean Barbershop, inicio"></a>
-<nav class="menu" aria-label="Pantallas"><ul><li class="no-movil"><a href="./">Inicio</a></li><li><a href="servicios.html">Servicios</a></li><li><a href="corte.html" aria-current="page">Tu corte</a></li><li><a href="local.html">El local</a></li><li><a href="cita.html">Cita</a></li></ul></nav>
+<nav class="menu" aria-label="Pantallas"><ul><li class="no-movil"><a href="./">Inicio</a></li><li><a href="servicios.html">Servicios</a></li><li><a href="corte.html" aria-current="page">Tu corte</a></li><li><a href="local.html">El local</a></li><li class="reserva"><a href="cita.html"><span class="ancho">Pedir cita</span><span class="corto">Cita</span></a></li></ul></nav>
 </div>
 </header>
 <main id="contenido">
-<div class="estudio">
-<div class="espejo" id="espejo" role="img" aria-label="Foto del corte elegido"><img src="img/cortes/rapado.webp" width="900" height="1125" alt="" data-estilo="rapado"><img src="img/cortes/bajo.webp" width="900" height="1125" alt="" data-estilo="bajo"><img src="img/cortes/medio.webp" width="900" height="1125" alt="" data-estilo="medio" class="ver" fetchpriority="high"><img src="img/cortes/alto.webp" width="900" height="1125" alt="" data-estilo="alto"><img src="img/cortes/clasico.webp" width="900" height="1125" alt="" data-estilo="clasico"><img src="img/cortes/largo.webp" width="900" height="1125" alt="" data-estilo="largo"></div>
-<form id="probador" class="mandos" aria-label="Elige tu corte">
-<h1>Tu corte</h1>
-<fieldset><legend class="oculto">Corte</legend><div class="estilos"><label><input type="radio" name="estilo" value="rapado"><span>Rapado</span></label><label><input type="radio" name="estilo" value="bajo"><span>Degradado bajo</span></label><label><input type="radio" name="estilo" value="medio" checked><span>Degradado medio</span></label><label><input type="radio" name="estilo" value="alto"><span>Degradado alto</span></label><label><input type="radio" name="estilo" value="clasico"><span>Clásico</span></label><label><input type="radio" name="estilo" value="largo"><span>Largo</span></label></div></fieldset>
-<fieldset><legend>Lados</legend><div class="opciones op-lados"><label class="ficha"><input type="radio" name="lados" value="0"><span>Al 0<small>casi piel</small></span></label><label class="ficha"><input type="radio" name="lados" value="1"><span>Al 1<small>3 mm</small></span></label><label class="ficha"><input type="radio" name="lados" value="2"><span>Al 2<small>6 mm</small></span></label><label class="ficha"><input type="radio" name="lados" value="3"><span>Al 3<small>10 mm</small></span></label><label class="ficha"><input type="radio" name="lados" value="4"><span>Al 4<small>13 mm</small></span></label></div></fieldset>
-<fieldset><legend>Barba</legend><div class="opciones op-barba"><label class="ficha"><input type="radio" name="barba" value="no"><span>Sin barba</span></label><label class="ficha"><input type="radio" name="barba" value="perfilada"><span>Perfilada</span></label><label class="ficha"><input type="radio" name="barba" value="corta"><span>Corta</span></label><label class="ficha"><input type="radio" name="barba" value="larga"><span>Larga</span></label></div></fieldset>
-<div class="resultado"><p id="corteTexto" class="frase" role="status">Medio arriba, lados al 1</p>
-<p class="linea-precio"><span id="corteServicio">Corte caballero, 30 min</span> <b id="cortePrecio">14&nbsp;€</b></p>
-<a class="boton grande" id="corteCita" href="cita.html">Reservar con este corte</a>
-<noscript><p>Para cambiar la foto hace falta JavaScript.</p></noscript></div>
-<p class="nota">Fotos de ejemplo hechas con IA: no son clientes ni trabajos de la barbería. Cómo queda en tu pelo te lo dice el barbero.</p>
-</form>
+<form id="probador" class="estudio" aria-label="Elige tu corte">
+<div class="visor"><div class="espejo" id="espejo" role="img" aria-label="Foto del corte elegido"><img data-src="img/cortes/rapado.webp" width="900" height="1200" alt="" data-estilo="rapado" data-vista="frente"><img data-src="img/cortes/rapado-atras.webp" width="900" height="1200" alt="" data-estilo="rapado" data-vista="atras"><img data-src="img/cortes/bajo.webp" width="900" height="1200" alt="" data-estilo="bajo" data-vista="frente"><img data-src="img/cortes/bajo-atras.webp" width="900" height="1200" alt="" data-estilo="bajo" data-vista="atras"><img src="img/cortes/medio.webp" width="900" height="1200" alt="" data-estilo="medio" data-vista="frente" class="ver" fetchpriority="high"><img data-src="img/cortes/medio-atras.webp" width="900" height="1200" alt="" data-estilo="medio" data-vista="atras"><img data-src="img/cortes/alto.webp" width="900" height="1200" alt="" data-estilo="alto" data-vista="frente"><img data-src="img/cortes/alto-atras.webp" width="900" height="1200" alt="" data-estilo="alto" data-vista="atras"><img data-src="img/cortes/clasico.webp" width="900" height="1200" alt="" data-estilo="clasico" data-vista="frente"><img data-src="img/cortes/clasico-atras.webp" width="900" height="1200" alt="" data-estilo="clasico" data-vista="atras"><img data-src="img/cortes/largo.webp" width="900" height="1200" alt="" data-estilo="largo" data-vista="frente"><img data-src="img/cortes/largo-atras.webp" width="900" height="1200" alt="" data-estilo="largo" data-vista="atras"></div></div>
+<div class="mandos">
+<div class="rotulo"><h1>Tu corte</h1><div class="giro" role="group" aria-label="Lado de la foto"><button type="button" data-ver="frente" aria-pressed="true">De frente</button><button type="button" data-ver="atras" aria-pressed="false">Por detrás</button></div></div>
+<fieldset><legend class="oculto">Corte</legend><div class="muestras m-estilo"><label><input type="radio" name="estilo" value="rapado"><img src="img/cortes/rapado-mini.webp" width="240" height="300" alt=""><span>Rapado</span></label><label><input type="radio" name="estilo" value="bajo"><img src="img/cortes/bajo-mini.webp" width="240" height="300" alt=""><span>Degradado bajo</span></label><label><input type="radio" name="estilo" value="medio" checked><img src="img/cortes/medio-mini.webp" width="240" height="300" alt=""><span>Degradado medio</span></label><label><input type="radio" name="estilo" value="alto"><img src="img/cortes/alto-mini.webp" width="240" height="300" alt=""><span>Degradado alto</span></label><label><input type="radio" name="estilo" value="clasico"><img src="img/cortes/clasico-mini.webp" width="240" height="300" alt=""><span>Clásico</span></label><label><input type="radio" name="estilo" value="largo"><img src="img/cortes/largo-mini.webp" width="240" height="300" alt=""><span>Largo</span></label></div></fieldset>
+<fieldset><legend>Lados</legend><div class="muestras m-lados"><label><input type="radio" name="lados" value="0"><img src="img/lados/0.webp" width="240" height="240" alt=""><span>Al 0<small>casi piel</small></span></label><label><input type="radio" name="lados" value="1"><img src="img/lados/1.webp" width="240" height="240" alt=""><span>Al 1<small>3 mm</small></span></label><label><input type="radio" name="lados" value="2"><img src="img/lados/2.webp" width="240" height="240" alt=""><span>Al 2<small>6 mm</small></span></label><label><input type="radio" name="lados" value="3"><img src="img/lados/3.webp" width="240" height="240" alt=""><span>Al 3<small>10 mm</small></span></label><label><input type="radio" name="lados" value="4"><img src="img/lados/4.webp" width="240" height="240" alt=""><span>Al 4<small>13 mm</small></span></label></div></fieldset>
+<fieldset><legend>Barba</legend><div class="muestras m-barba"><label><input type="radio" name="barba" value="no"><img src="img/barbas/no.webp" width="320" height="240" alt=""><span>Sin barba</span></label><label><input type="radio" name="barba" value="perfilada"><img src="img/barbas/perfilada.webp" width="320" height="240" alt=""><span>Perfilada</span></label><label><input type="radio" name="barba" value="corta"><img src="img/barbas/corta.webp" width="320" height="240" alt=""><span>Corta</span></label><label><input type="radio" name="barba" value="larga"><img src="img/barbas/larga.webp" width="320" height="240" alt=""><span>Larga</span></label></div></fieldset>
+<div class="resumen"><div class="resultado"><p id="corteTexto" class="frase" role="status">Medio arriba, lados al 1</p>
+<p class="linea-precio" id="corteServicio">Corte caballero, 30 min</p></div>
+<a class="boton grande" id="corteCita" href="cita.html"><span>Reservar <span class="linea-corta">con este corte</span></span> <b id="cortePrecio">14&nbsp;€</b></a></div>
+<noscript><p>Para cambiar la foto hace falta JavaScript.</p></noscript>
+<p class="nota">Fotos de ejemplo hechas con IA: no son clientes ni trabajos de la barbería. Los lados y la barba van en tu cita, no cambian la foto. Cómo queda en tu pelo te lo dice el barbero.</p>
 </div>
+</form>
 </main>
 <footer class="pie">
-<p><strong>Jean Barbershop</strong><br>C. Felipe Solano Antelo, 8A<br>19002 Guadalajara</p>
-<p>Lunes a viernes, de 9:30 a 21:00<br>Sábados, de 9:30 a 18:00</p>
-<p><a href="tel:+34642403548">642 403 548</a><br><a href="https://booksy.com/es-es/187048_jean-barbershop_barberia_36635_guadalajara" target="_blank" rel="noopener noreferrer">Ficha en Booksy</a></p>
+<img src="img/logo.webp" width="440" height="328" alt="" loading="lazy">
+<p><strong>C. Felipe Solano Antelo, 8A</strong><br>19002 Guadalajara<br><a href="tel:+34642403548">642 403 548</a></p>
+<p>Lunes a viernes, <span class="junto">de 9:30 a 21:00</span><br>Sábados, <span class="junto">de 9:30 a 18:00</span><br><a href="https://booksy.com/es-es/187048_jean-barbershop_barberia_36635_guadalajara" target="_blank" rel="noopener noreferrer">Ficha en Booksy</a></p>
 <p><a href="privacidad.html">Aviso legal y privacidad</a><br><a href="privacidad.html#creditos">Créditos</a></p>
 </footer>
 <nav class="contacto" aria-label="Contacto"><a href="https://wa.me/34642403548?text=Hola%2C%20quer%C3%ADa%20cita%20para%20un%20corte." target="_blank" rel="noopener noreferrer" data-previa="p-wa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.500 19.500l1.100-3.900A8 8 0 1 1 8.500 18.500z"/><path d="M9.200 8.600c-.5 2.700 2.900 6.300 5.900 6l.6-1.700-2-1-.9.900c-1-.4-1.800-1.200-2.200-2.200l.9-.9-.9-1.900z"/></svg><span>WhatsApp</span></a><a href="https://www.google.com/maps/search/?api=1&amp;query=Jean%20Barbershop%20Calle%20Felipe%20Solano%20Antelo%208A%20Guadalajara" target="_blank" rel="noopener noreferrer" data-previa="p-mapa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.500-5.700-6.500-11a6.500 6.500 0 0 1 13 0c0 5.300-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span>Cómo llegar</span></a><a href="https://share.google/CFnNRFWmBJGDUbNSF" target="_blank" rel="noopener noreferrer" data-previa="p-res"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l2.400 5 5.500.7-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.7z"/></svg><span>Reseñar</span></a><button type="button" id="abrirChat" aria-controls="chat" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11h-8l-4.500 3.500V16H4z"/><path d="M8.500 9.200h7M8.500 12h4.500"/></svg><span>Asistente</span></button></nav>

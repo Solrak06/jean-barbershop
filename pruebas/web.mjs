@@ -30,8 +30,8 @@ await Promise.all([
     await cerrar(p, id);
   } })(),
   // el menú lleva a cada pantalla y marca dónde estás
-  (async () => { const p = await abrir(''); for (const [t, u] of [['Servicios', 'servicios.html'], ['Tu corte', 'corte.html'], ['El local', 'local.html'], ['Cita', 'cita.html'], ['Inicio', '']]) {
-    await Promise.all([p.waitForNavigation(), p.evaluate((x) => [...document.querySelectorAll('.menu a')].find((a) => a.textContent === x).click(), t)]);
+  (async () => { const p = await abrir(''); for (const [t, u] of [['Servicios', 'servicios.html'], ['Tu corte', 'corte.html'], ['El local', 'local.html'], ['Pedir cita', 'cita.html'], ['Inicio', '']]) {
+    await Promise.all([p.waitForNavigation(), p.evaluate((x) => [...document.querySelectorAll('.menu a')].find((a) => a.innerText === x).click(), t)]);
     ok(p.url() === B + u, `menú ${t} → ${p.url()}`); ok((await txt(p, '.menu [aria-current]')) === t, `marca ${t}`); } await cerrar(p, 'menú'); })(),
   // reserva entera: de la lista de precios a la confirmación, y luego cambiarla y anularla
   (async () => { const p = await abrir('servicios.html');
@@ -66,6 +66,30 @@ await Promise.all([
     await Promise.all([p.waitForNavigation(), p.tap('#corteCita')]); await esperar(50); ok(/Largo arriba, lados al 4/.test(await txt(p, '#resumen')) && /Corte \+ barba/.test(await txt(p, '#resumen')), 'el corte llega a la cita');
     await p.tap('#reservarMovil'); await esperar(60); await p.evaluate(() => document.querySelectorAll('[name=dia]:not(:disabled)')[1].click()); await p.evaluate(() => document.querySelector('[name=hora]:not(:disabled)').click()); await p.type('#nombre', 'Prueba'); if (CAP) await p.screenshot({ path: `${CAP}/cita-llena-390.png`, fullPage: true });
     await p.tap('#reservarMovil'); await esperar(100); ok(/Reservada/i.test(await txt(p, '#hechaTitulo')) && /Largo arriba/.test(await txt(p, '#hechaResumen')), 'reserva en el móvil con el corte'); if (CAP) await p.screenshot({ path: `${CAP}/hecha-390.png`, fullPage: true }); await cerrar(p, 'probador'); })(),
+  // de la portada a «Tu corte» con el corte puesto, se ve de frente y por detrás, y su foto acompaña a la cita
+  (async () => { const p = await abrir(''); ok(await p.$$eval('.tira a', (l) => l.length === 6), 'seis cortes en la portada');
+    await Promise.all([p.waitForNavigation(), p.click('.tira a[href$="estilo=alto"]')]); await esperar(350);
+    const ve = () => p.$$eval('#espejo img', (l) => l.filter((i) => getComputedStyle(i).opacity === '1' && i.naturalWidth > 0).map((i) => `${i.dataset.estilo} ${i.dataset.vista}`).join());
+    ok(await ve() === 'alto frente' && await p.$eval('[name=estilo][value=alto]', (e) => e.checked), 'llega con el corte puesto'); await p.click('[data-ver=atras]'); await esperar(350);
+    ok(await ve() === 'alto atras' && await p.$eval('[data-ver=atras]', (b) => b.getAttribute('aria-pressed') === 'true') && /por detrás/.test(await p.$eval('#espejo', (e) => e.getAttribute('aria-label'))), 'se ve por detrás');
+    await Promise.all([p.waitForNavigation(), p.click('#corteCita')]); await esperar(200); ok(await p.$eval('#ticketFoto', (i) => !i.hidden && i.src.endsWith('alto-m.webp') && i.naturalWidth > 0), 'la foto del corte sale en la cita'); await p.click('#quitarCorte'); ok(await p.$eval('#ticketFoto', (i) => i.hidden), 'y se quita con él'); await cerrar(p, 'cortes'); })(),
+  // los próximos días abren la cita con el día puesto; un día inventado no rompe nada
+  (async () => { const p = await abrir('servicios.html'); const n = await p.$$eval('.proximos li a', (l) => l.map((a) => a.getAttribute('href').split('=')[1])); ok(n.length === 5 && n.every((f) => new Date(`${f}T12:00Z`).getUTCDay() !== 0), `cinco días sin domingos: ${n}`);
+    await Promise.all([p.waitForNavigation(), p.click('.proximos li:nth-child(3) a')]); ok(await p.$eval('[name=dia]:checked', (e) => e.value) === n[2], 'el día llega a la cita');
+    for (const f of ['2020-01-01', '2026-99-99', '<b>', '9999-12-31']) await p.goto(`${B}cita.html?${n.length}${Math.abs(f.length)}#dia=${encodeURIComponent(f)}`); ok(!!(await p.$('[name=dia]:not(:disabled)')), 'día inventado'); await cerrar(p, 'días'); })(),
+  // las caras se ven enteras y sin nada encima (lo pidió el equipo el 28/12/2026). En las seis fotos la cara ocupa del 10 al 76 % del alto y del 15 al 84 % del ancho
+  ...[[1920, 1080], [1440, 900], [1366, 650], [1280, 600], [1024, 768], [820, 1180], [768, 1024], [430, 932], [412, 780], [390, 844], [390, 664], [375, 667], [360, 640], [320, 568]].map(([w, h]) => async () => {
+    for (const [u, marco, encima] of [['corte.html', '.visor', '.giro, .mandos h1, .cabecera'], ['', '.tira a', '.tira span']]) { const p = await abrir(u, w, h, w < 900);
+      const mal = await p.evaluate((marco, encima) => [...document.querySelectorAll(marco)].flatMap((m) => { const img = m.querySelector('img'), M = m.getBoundingClientRect(), e = Math.max(M.width / 900, M.height / 1200), [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+        const x = M.x + (M.width - 900 * e) * px, y = M.y + (M.height - 1200 * e) * py, c = { l: x + 135 * e, r: x + 756 * e, t: y + 120 * e, b: y + 912 * e }, f = [];
+        if (c.l < M.left - 2 || c.r > M.right + 2) f.push('cortada de lado'); if (c.t < M.top - 2 || c.b > M.bottom + 2) f.push(`cortada en alto ${Math.round(M.top - c.t)} ${Math.round(c.b - M.bottom)}`);
+        for (const t of document.querySelectorAll(encima)) { if (marco === '.tira a' && !m.contains(t)) continue; const R = document.createRange(); R.selectNodeContents(t); const r = R.getBoundingClientRect(); if (r.left < c.r && r.right > c.l && r.top < c.b - 4 && r.bottom > c.t + 4) f.push(`tapada por ${t.className || t.tagName} ${Math.round(c.b - r.top)}`); } return f; }), marco, encima);
+      ok(!mal.length, `caras enteras ${u || 'portada'} ${w}x${h}: ${[...new Set(mal)].join(', ')}`); await cerrar(p, 'caras'); } }).map((f) => f()),
+  // en el móvil nunca hay dos botones de reservar a la vez
+  (async () => { const p = await abrir('cita.html#servicio=corte', 390, 844, true); await p.evaluate(() => document.querySelector('[name=servicio][value=corte], [value=corte]')?.checked || document.querySelector('[value=corte]').click()); await esperar(200); const se = () => p.$eval('#reservarMovil', (b) => getComputedStyle(b).visibility + getComputedStyle(b).display);
+    ok(await se() === 'visibleflex', 'botón fijo a mano al empezar'); await p.evaluate(() => document.getElementById('reservar').scrollIntoView({ block: 'center' })); await esperar(300); ok((await se()).startsWith('hidden'), 'y se aparta al llegar al de la cita'); await cerrar(p, 'botón fijo'); })(),
+  // en el móvil la cabecera se aparta al bajar y vuelve al subir
+  (async () => { const p = await abrir('servicios.html', 390, 844, true); const arriba = () => p.$eval('.cabecera', (e) => Math.round(e.getBoundingClientRect().bottom)); await p.evaluate(() => scrollTo(0, 900)); await esperar(400); ok(await arriba() <= 0, 'cabecera apartada al bajar'); await p.evaluate(() => scrollTo(0, 700)); await esperar(400); ok(await arriba() > 40, 'cabecera de vuelta al subir'); await cerrar(p, 'cabecera'); })(),
   // estado de la cabecera y equipo
   (async () => { const p = await abrir('local.html'); ok(/^(Abierto|Cerrado|Hoy es)/.test(await txt(p, '.estado')), 'abierto o cerrado'); ok(await p.$$eval('.es-hoy', (l) => l.length === 1), 'marca hoy'); await Promise.all([p.waitForNavigation(), p.click('.equipo li:nth-child(2) a')]); ok(await p.$eval('[value=andres]', (e) => e.checked), 'barbero elegido desde el equipo'); await cerrar(p, 'local'); })(),
   // asistente con teclado: prepara la cita, sigue al cambiar de pantalla y rellena «Tu cita»
