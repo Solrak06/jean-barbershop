@@ -74,3 +74,5 @@ export const euros = (n) => `${String(n).replace('.', ',')}\u00a0€`;
 export const precio = (s) => (s.desde ? 'desde ' : '') + euros(s.precio);
 export const minutos = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? ` ${m % 60}\u00a0min` : ''}`);
 export const enlaceBooksy = (s) => (s ? `${BOOKSY}?do=open-widget&variantId=${s.booksy}` : BOOKSY);
+// Precio de pizarra: el € pequeño y en alto. El texto sigue siendo «14 €»
+export const pizarra = (e, t) => { const [a, b] = String(t).split(/(?=\s€)/); e.replaceChildren(a); if (b) { const s = document.createElement('i'); s.className = 'eur'; s.textContent = b; e.append(s); } };

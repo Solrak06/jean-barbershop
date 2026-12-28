@@ -1,5 +1,5 @@
 // «Tu corte»: seis cortes, de frente y por detrás, los lados y la barba. Lo elegido se va a la cita.
-import { ESTILOS, CORTE, corteValido, estiloDe, textoCorte, servicioDeCorte, servicio, precio, minutos } from './datos.js';
+import { ESTILOS, CORTE, corteValido, estiloDe, textoCorte, servicioDeCorte, servicio, precio, minutos, pizarra } from './datos.js';
 import { leer, guardar, leerCita, guardarCita } from './almacen.js';
 const $ = (id) => document.getElementById(id), form = $('probador'), espejo = $('espejo');
 const fotos = [...espejo.querySelectorAll('img')], giros = [...document.querySelectorAll('[data-ver]')];
@@ -25,7 +25,7 @@ function ensenar(i, sentido) {
   i.decode().then(cambiar, cambiar);
 }
 // un número o una frase que cambia sube a su sitio
-const escribir = (e, t) => { if (e.textContent === t) return; const era = e.textContent; e.textContent = t; if (mueve && era && listo) e.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); };
+const escribir = (e, t) => { if (e.textContent === t) return; const era = e.textContent; pizarra(e, t); if (mueve && era && listo) e.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); };
 let listo = false;
 const poner = (k, barba) => { const { arriba, fade, lados } = ESTILOS[k]; return { arriba, fade, lados, barba }; };
 let c = leer('jean-corte'); if (!corteValido(c) || !estiloDe(c)) c = poner('medio', 'no');

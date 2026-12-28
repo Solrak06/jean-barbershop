@@ -19,20 +19,21 @@ async function abrir(ruta, w = 1440, h = 900, movil = false, js = true) {
   await p.goto(B + ruta, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); return p;
 }
 const cerrar = async (p, t) => { ok(!p.errores.length, `${t}: ${p.errores[0]}`); ok(!p.fuera.length, `${t} pide fuera: ${p.fuera[0]}`); await p.browserContext().close(); };
-const txt = (p, s) => p.$eval(s, (e) => e.innerText.replace(/\s+/g, ' '));
+// el texto como está escrito: sin las mayúsculas que pone la letra de rótulo
+const txt = (p, s) => p.$eval(s, (e) => { const l = [e, ...e.querySelectorAll('*')]; l.forEach((x) => { x.style.textTransform = 'none'; }); const t = e.innerText.replace(/\s+/g, ' ').trim(); l.forEach((x) => { x.style.textTransform = ''; }); return t; });
 const PAGS = ['', 'servicios.html', 'corte.html', 'local.html', 'cita.html', 'privacidad.html', 'no-existe/a/b'];
 
 const RECORRIDOS = [
   // cada pantalla en cuatro tamaños: sin desbordes, un h1, menú entero, sin errores
   ...PAGS.flatMap((r) => [[1440, 900, false], [768, 1024, true], [390, 844, true], [320, 640, true]].map(([w, h, m]) => async () => {
     const p = await abrir(r, w, h, m), id = `${r || 'inicio'} ${w}`;
-    const d = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: screen.width, h1: document.querySelectorAll('h1').length, menu: [...document.querySelectorAll('.menu a')].filter((a) => a.offsetParent).map((a) => a.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.height >= 44), n: document.querySelectorAll('.menu a').length }));
-    ok(d.sw <= w, `${id} desborda ${d.sw}`); ok(d.h1 === 1, `${id} h1`); ok(d.menu && d.n === 5, `${id} menú cortado`);
+    const d = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: screen.width, h1: document.querySelectorAll('h1').length, menu: [...document.querySelectorAll('.menu a')].filter((a) => a.offsetParent).map((a) => a.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.height >= 44), n: document.querySelectorAll('.menu a').length, pincel: [...document.querySelectorAll('.pincel')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.textContent), giro: Math.round(innerWidth - (document.querySelector('.giro')?.getBoundingClientRect().right ?? 0)) }));
+    ok(d.sw <= w, `${id} desborda ${d.sw}`); ok(d.h1 === 1, `${id} h1`); ok(d.menu && d.n === 5, `${id} menú cortado`); ok(!d.pincel.length, `${id} letra de pincel fuera: ${d.pincel}`); ok(d.giro >= 12, `${id} «Por detrás» pegado al borde: ${d.giro}`);
     if (CAP && w !== 320) { await esperar(300); await p.screenshot({ path: `${CAP}/${(r || 'inicio').replace(/\W+/g, '_')}-${w}.png`, fullPage: w !== 768 }); if (w === 1440 || w === 390) await p.screenshot({ path: `${CAP}/${(r || 'inicio').replace(/\W+/g, '_')}-${w}-vista.png` }); }
     await cerrar(p, id); })),
   // el menú lleva a cada pantalla y marca dónde estás
   async () => { const p = await abrir(''); for (const [t, u] of [['Servicios', 'servicios.html'], ['Tu corte', 'corte.html'], ['El local', 'local.html'], ['Pedir cita', 'cita.html'], ['Inicio', '']]) {
-    await Promise.all([p.waitForNavigation(), p.evaluate((x) => [...document.querySelectorAll('.menu a')].find((a) => a.innerText === x).click(), t)]);
+    await Promise.all([p.waitForNavigation(), p.evaluate((x) => [...document.querySelectorAll('.menu a')].find((a) => a.innerText.toLowerCase() === x.toLowerCase()).click(), t)]);
     ok(p.url() === B + u, `menú ${t} → ${p.url()}`); ok((await txt(p, '.menu [aria-current]')) === t, `marca ${t}`); } await cerrar(p, 'menú'); },
   // reserva entera: de la lista de precios a la confirmación, y luego cambiarla y anularla
   async () => { const p = await abrir('servicios.html');
@@ -48,7 +49,7 @@ const RECORRIDOS = [
     ok(!(await p.$eval('#hecha', (e) => e.hidden)) && /Reservada, <b>Prueba/i.test(await txt(p, '#hechaTitulo')), 'reserva hecha con Intro, sin interpretar HTML'); ok(/12:00/.test(await txt(p, '#hechaHora')), 'hora en grande');
     ok(/demostración/.test(await txt(p, '#hecha')) && (await p.$eval('#booksy', (a) => a.href)).endsWith('variantId=2656299'), 'dice que es demostración y enlaza a Booksy');
     if (CAP) await p.screenshot({ path: `${CAP}/hecha-1440.png` });
-    await p.evaluate(() => { URL.createObjectURL = (b) => { b.text().then((t) => { window.ics = t; }); return '#'; }; }); await p.click('#calendario'); await esperar(60);
+    await p.evaluate(() => { URL.createObjectURL = (b) => { b.text().then((t) => { window.ics = t; }); return '#'; }; }); await p.click('#calendario'); await p.waitForFunction(() => window.ics, { timeout: 4000 });
     ok(await p.evaluate((d) => window.ics.includes('BEGIN:VEVENT') && window.ics.includes(d) && /DTSTART:\d{8}T1[01]0000Z/.test(window.ics), dia.replaceAll('-', '')), 'archivo de calendario con su hora');
     await p.goto(B + 'cita.html'); ok(await p.$$eval('#listaMias li', (l) => l.length === 1), 'la reserva sigue al volver');
     await p.click('[value=corte]'); await p.click(`[name=dia][value="${dia}"]`); ok(await p.$eval('[name=hora][value="720"]', (e) => e.disabled) && await p.$eval('[name=hora][value="690"]', (e) => !e.disabled), 'no deja dos citas a la vez');
@@ -59,7 +60,7 @@ const RECORRIDOS = [
   async () => { const p = await abrir('cita.html'); await p.click('[value=corte]'); await p.click('[value=recorte_barba]'); ok(/22 €/.test(await txt(p, '#total')), 'suma'); await p.click('#consejo button'); ok(/20 €/.test(await txt(p, '#total')), 'cambia al conjunto'); await cerrar(p, 'suma'); },
   // «Tu corte»: cada corte enseña su foto y viaja a la cita; en el móvil se reserva desde el botón de abajo
   async () => { const p = await abrir('corte.html', 390, 844, true); const vistas = new Set();
-    for (const k of ['rapado', 'bajo', 'medio', 'alto', 'clasico', 'largo']) { await p.evaluate((k) => document.querySelector(`[name=estilo][value=${k}]`).click(), k); await esperar(700);
+    for (const k of ['rapado', 'bajo', 'medio', 'alto', 'clasico', 'largo']) { await p.evaluate((k) => document.querySelector(`[name=estilo][value=${k}]`).click(), k); await p.waitForFunction((k) => { const l = [...document.querySelectorAll('#espejo img')].filter((i) => getComputedStyle(i).opacity === '1' && i.naturalWidth > 0); return l.length === 1 && l[0].dataset.estilo === k; }, { timeout: 5000 }, k).catch(() => {});
       const v = await p.$$eval('#espejo img', (l) => l.filter((i) => getComputedStyle(i).opacity === '1' && i.naturalWidth > 0).map((i) => i.dataset.estilo)); ok(v.length === 1 && v[0] === k, `foto de ${k}: ${v}`); vistas.add(await txt(p, '#corteTexto')); }
     ok(vistas.size === 6, `cada corte se describe distinto (${vistas.size})`); ok((await p.$eval('#espejo', (e) => e.getAttribute('aria-label'))).endsWith('largo'), 'la foto dice qué corte es');
     await p.evaluate(() => { document.querySelector('[name=barba][value=no]').click(); }); ok(/14 €/.test(await txt(p, '#cortePrecio')) && !/barba/.test(await txt(p, '#corteTexto')), 'sin barba, precio de corte');
@@ -71,7 +72,7 @@ const RECORRIDOS = [
   async () => { const p = await abrir(''); ok(await p.$$eval('.tira a', (l) => l.length === 6), 'seis cortes en la portada');
     await Promise.all([p.waitForNavigation(), p.click('.tira a[href$="estilo=alto"]')]); await esperar(700);
     const ve = () => p.$$eval('#espejo img', (l) => l.filter((i) => getComputedStyle(i).opacity === '1' && i.naturalWidth > 0).map((i) => `${i.dataset.estilo} ${i.dataset.vista}`).join());
-    ok(await ve() === 'alto frente' && await p.$eval('[name=estilo][value=alto]', (e) => e.checked), 'llega con el corte puesto'); await p.click('[data-ver=atras]'); await esperar(700);
+    ok(await ve() === 'alto frente' && await p.$eval('[name=estilo][value=alto]', (e) => e.checked), 'llega con el corte puesto'); await p.click('[data-ver=atras]'); await p.waitForFunction(() => [...document.querySelectorAll('#espejo img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => i.dataset.vista).join() === 'atras', { timeout: 5000 }).catch(() => {});
     ok(await ve() === 'alto atras' && await p.$eval('[data-ver=atras]', (b) => b.getAttribute('aria-pressed') === 'true') && /por detrás/.test(await p.$eval('#espejo', (e) => e.getAttribute('aria-label'))), 'se ve por detrás');
     await Promise.all([p.waitForNavigation(), p.click('#corteCita')]); await esperar(200); ok(await p.$eval('#ticketFoto', (i) => !i.hidden && i.src.endsWith('alto-m.webp') && i.naturalWidth > 0), 'la foto del corte sale en la cita'); await p.click('#quitarCorte'); ok(await p.$eval('#ticketFoto', (i) => i.hidden), 'y se quita con él'); await cerrar(p, 'cortes'); },
   // los próximos días abren la cita con el día puesto; un día inventado no rompe nada
@@ -130,6 +131,8 @@ const RECORRIDOS = [
     ok(await otra.$$eval('#listaMias li', (l) => l.length === 1), 'aparece en la otra pestaña abierta'); await otra.close();
     const q = await ctx.newPage(); await q.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await p.close(); await q.goto(B); ok(/^Tu cita: .* a las 11:30$/.test(await txt(q, '.mia')), `la portada la recuerda: ${await txt(q, '.mia')}`);
     await Promise.all([q.waitForNavigation(), q.tap('.mia a')]); ok(/11:30/.test(await txt(q, '#listaMias')) && await q.$eval('.numero', (e, d) => +e.textContent === +d.slice(8), dia), 'y en Cita está con su día'); await ctx.close(); },
+  // un nombre largo no ensancha la confirmación en el móvil más estrecho
+  async () => { const p = await abrir('cita.html#servicio=corte', 320, 640, true); await p.evaluate(() => document.querySelectorAll('[name=dia]:not(:disabled)')[2].click()); await p.evaluate(() => document.querySelector('[name=hora][value="690"]').click()); await p.type('#nombre', 'Maximiliano Fernández-Cuestahermosa'); await p.evaluate(() => document.getElementById('reservar').click()); await esperar(1500); const v = await p.evaluate(() => [innerWidth, document.documentElement.scrollWidth, Math.round(Math.max(...[...document.querySelectorAll('#hecha *')].filter((e) => e.getClientRects().length && !e.closest('.oculto')).map((e) => e.getBoundingClientRect().right)))]); ok(v[0] === 320 && v[1] === 320 && v[2] <= 321, `nombre largo: ${v}`); await cerrar(p, 'nombre largo'); },
   // si el navegador no deja guardar, lo dice en vez de darla por buena
   async () => { const p = await abrir('servicios.html'); await p.evaluateOnNewDocument(() => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('no', 'SecurityError'); } }); }); await p.goto(B + 'cita.html#servicio=corte');
     await p.evaluate(() => document.querySelectorAll('[name=dia]:not(:disabled)')[2].click()); await p.evaluate(() => document.querySelector('[name=hora][value="690"]').click()); await p.type('#nombre', 'Prueba'); await p.click('#reservar'); await esperar(80); ok(await p.$eval('#guardada', (e) => e.classList.contains('error') && /no deja guardar/.test(e.textContent)), 'avisa de que no se ha guardado'); await cerrar(p, 'sin guardar'); },

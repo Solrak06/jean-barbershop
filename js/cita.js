@@ -1,5 +1,5 @@
 // Pantalla Cita: elegir, reservar, cambiar y anular. Es una demostración: las reservas se quedan en este navegador.
-import { NEGOCIO as N, servicio, barbero, euros, precio, minutos, enlaceBooksy, textoCorte, estiloDe } from './datos.js';
+import { NEGOCIO as N, servicio, barbero, euros, precio, minutos, enlaceBooksy, textoCorte, estiloDe, pizarra } from './datos.js';
 import { ahoraMadrid, sumar, horas, diaSemana, festivo, tramos, fechaLarga, corta, enUTC, MESES } from './horario.js';
 import { total, duracion, textoTotal } from './motor.js';
 import { leerCita, guardarCita, leerReservas, guardarReservas } from './almacen.js';
@@ -68,7 +68,7 @@ function pintar() {
   $('resumen').replaceChildren(...filas.map(([a, b]) => { const d = nodo('div'); d.append(nodo('dt', '', a), nodo('dd', b === 'Sin elegir' ? 'falta' : '', b)); return d; }));
   const estilo = c.corte && conCorte() ? estiloDe(c.corte) : null, foto = $('ticketFoto'); foto.hidden = !estilo; if (estilo && foto.dataset.estilo !== estilo) { foto.dataset.estilo = estilo; foto.src = `img/cortes/${estilo}-m.webp`; }
   const suma = c.servicios.length ? textoTotal(c.servicios) : euros(0), tot = $('total');
-  if (tot.textContent !== suma) { tot.textContent = suma; if (mueve) tot.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); }
+  if (tot.textContent !== suma) { pizarra(tot, suma); if (mueve) tot.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }); }
   botones();
   $('reservarMovil').hidden = !c.servicios.length || $('mesa').hidden;
   $('dejarCambio').hidden = !cambiando; $('quitarCorte').hidden = !(c.corte && conCorte());
@@ -85,7 +85,7 @@ function pintar() {
 function botones() {
   const verbo = cambiando ? 'Guardar el cambio' : 'Reservar', f = falta(), van = [c.servicios.length > 0, !!c.dia, c.hora !== null, !!c.nombre];
   document.querySelectorAll('.avance').forEach((e) => [...e.children].forEach((x, i) => x.classList.toggle('va', van[i])));
-  $('reservar').textContent = verbo; $('reservarQue').textContent = f ? f[0].replace(/\.$/, '') : verbo; $('reservarPrecio').textContent = c.servicios.length ? textoTotal(c.servicios) : '';
+  $('reservar').textContent = verbo; $('reservarQue').textContent = f ? f[0].replace(/\.$/, '') : verbo; pizarra($('reservarPrecio'), c.servicios.length ? textoTotal(c.servicios) : '');
 }
 const conCorte = () => c.servicios.some((x) => ['corte', 'corte_barba', 'rapado'].includes(x));
 const avisar = (t) => { $('aviso').textContent = t; };
@@ -133,7 +133,7 @@ form.addEventListener('submit', (ev) => {
 });
 function mostrarHecha(r, era, bien) {
   verFormulario(false);
-  $('hechaTitulo').textContent = era ? `Cambiada, ${r.nombre}` : `Reservada, ${r.nombre}`;
+  $('hechaTitulo').replaceChildren(era ? 'Cambiada, ' : 'Reservada, ', nodo('span', 'pincel', r.nombre));
   $('hechaDia').textContent = may(fechaLarga(r.dia)); const hora = nodo('span', 'cifras'); hora.setAttribute('aria-hidden', 'true'); hora.append(...[...corta(r.hora)].map((x) => nodo('span', '', x)));
   $('hechaHora').replaceChildren(nodo('span', 'oculto', corta(r.hora)), hora);
   $('guardada').textContent = bien ? 'Guardada en este navegador: cuando vuelvas, aquí la tienes.' : 'Este navegador no deja guardar nada: añádela al calendario antes de cerrar, o se perderá.'; $('guardada').classList.toggle('error', !bien);

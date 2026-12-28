@@ -28,9 +28,6 @@ const saltos = [...document.querySelectorAll('.saltos a')];
 if (saltos.length) {
   const metas = saltos.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   saltos.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); metas[i].scrollIntoView({ behavior: suave, block: 'start' }); metas[i].focus({ preventScroll: true }); }));
-  const espia = new IntersectionObserver(() => {
-    const k = metas.findLastIndex((m) => m.getBoundingClientRect().top < innerHeight * .45);
-    saltos.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  }, { rootMargin: '0px 0px -55% 0px', threshold: [0, 1] });
-  metas.forEach((m) => espia.observe(m));
+  let pide = 0; const marca = () => { pide = 0; const k = metas.findLastIndex((m) => m.getBoundingClientRect().top < innerHeight * .45); saltos.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); };
+  addEventListener('scroll', () => { pide ||= requestAnimationFrame(marca); }, { passive: true }); marca();
 }
